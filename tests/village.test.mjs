@@ -4,14 +4,18 @@ import { existsSync } from "node:fs";
 import { activities, nextIndex } from "../js/content.js";
 import { blocked, door, houseAt, route, start } from "../js/village.js";
 
-test("each house has its own art, tappable door and distinct suggestions", () => {
+test("every suggestion has a distinct illustration and every house has a tappable door", () => {
   assert.equal(new Set(activities.map(h => h.id)).size, 11);
+  const illustrations = new Set();
   for (const house of activities) {
     assert.equal(houseAt(house), house);
     assert.ok(!blocked(door(house)), house.name);
-    const images = house.ideas.map(idea => `ideas/${idea.image ?? house.id}`);
-    for (const path of [`houses/${house.id}`, ...images]) {
-      const file = new URL(`../art/${path}.png`, import.meta.url);
+    assert.ok(existsSync(new URL(`../art/houses/${house.id}.png`, import.meta.url)), house.name);
+    for (const idea of house.ideas) {
+      assert.ok(idea.image, idea.text);
+      assert.ok(!illustrations.has(idea.image), `Repeated illustration: ${idea.image}`);
+      illustrations.add(idea.image);
+      const file = new URL(`../art/ideas/${idea.image}.png`, import.meta.url);
       assert.ok(existsSync(file), file.href);
     }
     const texts = house.ideas.map(idea => idea.text.trim());
@@ -19,7 +23,6 @@ test("each house has its own art, tappable door and distinct suggestions", () =>
     assert.equal(new Set(texts).size, texts.length);
     if (house.id === "tarif") {
       assert.ok(house.ideas.every(idea => idea.title?.trim()));
-      assert.equal(new Set(images).size, house.ideas.length);
     }
   }
 });

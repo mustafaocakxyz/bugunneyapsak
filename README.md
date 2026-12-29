@@ -1,6 +1,6 @@
 # Bugün Ne Yapsak?
 
-Çiçek Köyü'nde 11 ev, 36 fikir. Bir kapı seç, resimli notunu oku ve telefonu bir kenara bırak. Oyunda süre tutmak, puan toplamak ya da görev tamamlamak yok.
+Çiçek Köyü'nde 11 ev, 38 fikir. Bir kapı seç, resimli notunu oku ve telefonu bir kenara bırak. Oyunda süre tutmak, puan toplamak ya da görev tamamlamak yok.
 
 ## Nasıl oynanır
 
@@ -11,7 +11,7 @@
 
 Kapılar: Kitap Oku, Kur'an Oku, Tarif Dene, Yürüyüş Yap, Bir Sevdiğini Ara, Sure Ezberle, Hadis Oku, Spor Yap, Bulmaca Çöz, Boyama Yap, YouTube İzle.
 
-Tarif evinde altı içecek ve tatlı fikri, diğer evlerin her birinde üç öneri var. Metinler `js/content.js`, evler `art/houses/`, not resimleri `art/ideas/` içinde.
+Her önerinin kendine ait bir resmi var. `js/content.js` içinde her notun `text` alanı öneriyi, `image` alanı ise `art/ideas/` içindeki PNG dosyasının uzantısız adını belirtir. Tariflerde ayrıca `title` alanı bulunur. Evlerin resimleri `art/houses/` içindedir.
 
 ## Yerelde açmak
 

@@ -72,7 +72,7 @@ function chime(notes) {
 
 function requestImage(house) {
   const idea = house.ideas[upcoming.get(house)];
-  const src = `art/ideas/${idea.image ?? house.id}.png`;
+  const src = `art/ideas/${idea.image}.png`;
   if (prefetchedImage?.getAttribute("src") === src) return prefetchedImage;
   const image = new Image();
   image.alt = "";
@@ -119,9 +119,8 @@ async function showIdea() {
   another.removeAttribute("aria-disabled");
   room.removeAttribute("aria-busy");
   room.scrollTop = 0;
-  const next = (index + 1) % house.ideas.length;
-  upcoming.set(house, next);
-  if (house.ideas[next].image !== idea.image) prefetchedImage = requestImage(house);
+  upcoming.set(house, (index + 1) % house.ideas.length);
+  prefetchedImage = requestImage(house);
 }
 
 function openRoom(house) {
