@@ -1,56 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#1a1220">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Sıkılınca kaydırmak yerine girilecek küçük bir pixel oyun. Yürü, bir kapı seç, bir şey yap.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#62c4fa">
   <title>Bugün Ne Yapsak?</title>
+  <meta name="description" content="Çiçek Köyü’nde küçük bir gezintiye çık. On bir evin her birinde gününe güzellik katacak bir fikir var.">
   <meta property="og:title" content="Bugün Ne Yapsak?">
-  <meta property="og:image" content="og.jpg">
+  <meta property="og:image" content="https://mustafaocakxyz.github.io/bugunneyapsak/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/pixelify-700.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="app">
-    <canvas id="view" aria-label="Aktivite köyü"></canvas>
-
-    <div id="hud">
-      <div class="chip" id="stars">♡ 0/11</div>
-      <div class="tools">
-        <button type="button" id="lookBtn" aria-label="Kıyafet">♡</button>
-        <button type="button" id="muteBtn" aria-label="Ses">♪</button>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="heart" viewBox="0 0 13 12">
+      <path fill="#692f40" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
+      <path fill="#e64a65" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/>
+      <path fill="#ff8791" d="M2 1h3v1h1v1h1V2h1V1h3v3h-1v2H9v1H8v1H5V7H3V6H2V5H1V2h1z"/>
+      <path fill="#fff8dc" d="M2 3h1V2h2v1H4v1H3v1H2z"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 9 11">
+      <path fill="#fffae0" d="M4 0h1v3h1v1h1v1h2v1H7v1H6v1H5v3H4V8H3V7H2V6H0V5h2V4h1V3h1z"/>
+    </symbol>
+    <symbol id="dice" viewBox="0 0 20 20">
+      <path fill="#64394b" d="M8 0h4v1h3v1h3v1h2v13h-2v1h-3v1h-3v1H8v-1H5v-1H2v-1H0V3h2V2h3V1h3z"/>
+      <path fill="#ffacbb" d="M2 4h3V3h3V2h4v1h3v1h3v11h-3v1h-3v1H8v-1H5v-1H2z"/>
+      <path fill="#ffe4db" d="M2 5h3V4h3V3h4v1h3v1h3v1h-3v1h-3v1H8V7H5V6H2z"/>
+      <path fill="#eb6a8a" d="M11 9h3V8h3V7h1v8h-3v1h-3v1h-1z"/>
+      <path fill="#763851" d="M8 5h4v1H8zM3 8h2v2H3zm4 5h2v2H7zm8-4h2v2h-2zm-3 4h2v2h-2z"/>
+    </symbol>
+    <symbol id="play" viewBox="0 0 16 16">
+      <path fill="#713745" d="M2 0h3v1h2v1h2v1h2v1h2v1h2v1h1v4h-1v1h-2v1h-2v1H9v1H7v1H5v1H2z"/>
+      <path fill="#fff4c7" d="M4 2h1v1h2v1h2v1h2v1h2v1h1v2h-1v1h-2v1H9v1H7v1H5v1H4z"/>
+    </symbol>
+    <symbol id="speaker" viewBox="0 0 20 20">
+      <path fill="currentColor" d="M1 7h4V6h1V5h1V4h1V3h2v14H8v-1H7v-1H6v-1H5v-1H1z"/>
+      <path id="waves" fill="currentColor" d="M12 7h2v1h1v4h-1v1h-2v-2h1V9h-1zm3-4h2v2h1v2h1v6h-1v2h-1v2h-2v-3h1v-2h1V8h-1V6h-1z"/>
+    </symbol>
+    <symbol id="home" viewBox="0 0 16 16">
+      <path fill="currentColor" d="M7 1h2v1h1v1h1v1h1V2h2v4h1v1h1v2h-2v6H9v-5H7v5H2V9H0V7h1V6h1V5h1V4h1V3h1V2h2z"/>
+    </symbol>
+    <symbol id="hanger" viewBox="0 0 20 20">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7.5 6A2.5 2.5 0 1 1 10 8.5V10L1.5 15v1h17v-1L10 10"/>
+    </symbol>
+  </svg>
+  <main id="app">
+    <header>
+      <button class="small" id="homeBtn" aria-label="Ana ekrana dön" hidden><svg><use href="#home"/></svg></button>
+      <span id="townName">Çiçek Köyü</span>
+      <button class="small" id="lookBtn" aria-label="Kıyafeti değiştir"><svg><use href="#hanger"/></svg></button>
+      <button class="small" id="muteBtn" aria-label="Ses"><svg><use href="#speaker"/></svg></button>
+    </header>
+    <section id="title">
+      <div class="logo">
+        <h1>
+          <span><svg class="heart"><use href="#heart"/></svg>Bugün<svg class="heart"><use href="#heart"/></svg></span>
+          <span>Ne Yapsak?</span>
+        </h1>
+        <div class="ribbon">Senin için, sevgilim</div>
       </div>
-    </div>
-
-    <div id="title">
-      <div class="sheet">
-        <h1>Bugün<br>Ne Yapsak?</h1>
-        <p>Sıkılınca kaydırmak yerine buraya gel. Yürü, bir kapı seç. Kitap, Kur'an, bir tatlı, kısa bir yürüyüş…</p>
-        <div class="looks" role="group" aria-label="Kıyafet">
-          <button type="button" data-look="hijab" aria-pressed="true">Siyah hijab</button>
-          <button type="button" data-look="niqab" aria-pressed="false">Siyah nikab</button>
+      <div class="friends">
+        <img id="hero" alt="Çiçekli siyah nikaplı karakter" src="art/niqab-front.webp">
+        <div class="kitty">
+          <svg class="heart"><use href="#heart"/></svg>
+          <img src="art/cat.webp" alt="">
         </div>
-        <button type="button" class="primary" id="startBtn">Köye gir</button>
-        <button type="button" class="ghost" id="surpriseTitle">Bana bir şey seç</button>
       </div>
-    </div>
-
-    <div id="prompt"><button type="button" id="enterBtn">İçeri gir</button></div>
-    <button type="button" id="surprise">Şaşırt beni</button>
-
-    <div id="joy" aria-hidden="true">
-      <div class="base"><div class="knob" id="knob"></div></div>
-    </div>
-
-    <section id="room" aria-live="polite"></section>
-    <div id="toast" role="status"></div>
-  </div>
+      <div class="menu">
+        <button id="startBtn" class="primary"><svg><use href="#play"/></svg>Köye gir</button>
+        <button id="surpriseTitle"><svg><use href="#dice"/></svg>Şaşırt beni</button>
+      </div>
+    </section>
+    <section id="village" aria-label="Çiçek Köyü" hidden>
+      <div id="viewport">
+        <canvas id="view" aria-label="Yürümek için yola, bir fikir almak için eve dokun."></canvas>
+        <nav aria-label="Evler" id="signs"></nav>
+      </div>
+      <div id="controls">
+        <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+        <div class="choices">
+          <button id="enterBtn" class="primary" hidden></button>
+          <button id="surprise"><svg><use href="#dice"/></svg>Şaşırt beni</button>
+        </div>
+      </div>
+    </section>
+    <div id="petals" aria-hidden="true"></div>
+    <dialog id="room" aria-labelledby="activity">
+      <article>
+        <button class="small" id="close" aria-label="Kapat">×</button>
+        <div class="illustration">
+          <svg><use href="#spark"/></svg><img id="ideaImage" alt=""><svg><use href="#spark"/></svg>
+        </div>
+        <h2 id="activity"></h2>
+        <div class="divider"><svg><use href="#heart"/></svg></div>
+        <div aria-live="polite">
+          <h3 id="recipe" hidden></h3>
+          <p id="suggestion"></p>
+        </div>
+        <button class="primary" id="back"><svg><use href="#home"/></svg>Köye dön</button>
+        <button id="another">Başka bir fikir</button>
+      </article>
+    </dialog>
+  </main>
   <script type="module" src="js/game.js"></script>
 </body>
 </html>
