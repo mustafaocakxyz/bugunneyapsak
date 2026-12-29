@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#1a1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Sıkılınca kaydırmak yerine girilecek küçük bir pixel oyun. Yürü, bir kapı seç, bir şey yap.">
+  <title>Bugün Ne Yapsak?</title>
+  <meta property="og:title" content="Bugün Ne Yapsak?">
+  <meta property="og:image" content="og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="view" aria-label="Aktivite köyü"></canvas>
+
+    <div id="hud">
+      <div class="chip" id="stars">♡ 0/11</div>
+      <div class="tools">
+        <button type="button" id="lookBtn" aria-label="Kıyafet">♡</button>
+        <button type="button" id="muteBtn" aria-label="Ses">♪</button>
+      </div>
+    </div>
+
+    <div id="title">
+      <div class="sheet">
+        <h1>Bugün<br>Ne Yapsak?</h1>
+        <p>Sıkılınca kaydırmak yerine buraya gel. Yürü, bir kapı seç. Kitap, Kur'an, bir tatlı, kısa bir yürüyüş…</p>
+        <div class="looks" role="group" aria-label="Kıyafet">
+          <button type="button" data-look="hijab" aria-pressed="true">Siyah hijab</button>
+          <button type="button" data-look="niqab" aria-pressed="false">Siyah nikab</button>
+        </div>
+        <button type="button" class="primary" id="startBtn">Köye gir</button>
+        <button type="button" class="ghost" id="surpriseTitle">Bana bir şey seç</button>
+      </div>
+    </div>
+
+    <div id="prompt"><button type="button" id="enterBtn">İçeri gir</button></div>
+    <button type="button" id="surprise">Şaşırt beni</button>
+
+    <div id="joy" aria-hidden="true">
+      <div class="base"><div class="knob" id="knob"></div></div>
+    </div>
+
+    <section id="room" aria-live="polite"></section>
+    <div id="toast" role="status"></div>
+  </div>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

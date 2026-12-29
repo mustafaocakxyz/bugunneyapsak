@@ -1,0 +1,373 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-500.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../fonts/pixelify-700.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-700.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-800.ttf") format("truetype");
+  font-weight: 800;
+  font-display: swap;
+}
+
+:root {
+  --ink: #2a1c24;
+  --paper: #fff6ea;
+  --pink: #e07a8a;
+  --deep: #1a1220;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--deep);
+  color: var(--ink);
+  font-family: Nunito, "Trebuchet MS", sans-serif;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+}
+
+button, a { font: inherit; }
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #1a1220;
+}
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+#app.playing #view {
+  height: calc(100% - 52px - 124px - var(--safe-t) - var(--safe-b));
+  margin-top: calc(52px + var(--safe-t));
+}
+
+#hud {
+  position: absolute;
+  top: calc(8px + var(--safe-t));
+  left: calc(8px + var(--safe-l));
+  right: calc(8px + var(--safe-r));
+  display: none;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+#hud.on { display: flex; }
+#hud .chip, #hud button {
+  pointer-events: auto;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 40px;
+  padding: 6px 10px;
+  box-shadow: 3px 3px 0 rgba(42, 28, 36, 0.35);
+}
+#hud .chip {
+  display: flex;
+  align-items: center;
+  font-family: "Pixelify Sans", Nunito, sans-serif;
+  font-size: 18px;
+}
+#hud .tools { display: flex; gap: 6px; }
+#hud button { min-width: 44px; font-size: 16px; }
+
+#title, #room {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+
+#title {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0;
+  background: linear-gradient(180deg, rgba(26, 18, 32, 0) 0%, rgba(26, 18, 32, 0) 38%, rgba(26, 18, 32, 0.55) 52%, rgba(26, 18, 32, 0.96) 64%);
+  color: var(--paper);
+}
+#title .sheet {
+  padding: 18px 18px calc(18px + var(--safe-b));
+  background: #1a1220;
+  border-top: 4px solid #f2c14e;
+}
+#title h1 {
+  margin: 0;
+  font-family: "Pixelify Sans", sans-serif;
+  font-weight: 700;
+  font-size: clamp(40px, 12vw, 58px);
+  line-height: 0.92;
+  letter-spacing: 0;
+  text-shadow: 3px 3px 0 #2a1c24;
+}
+#title p {
+  margin: 10px 0 16px;
+  font-size: 18px;
+  line-height: 1.35;
+  max-width: 22rem;
+}
+.looks {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.looks button, .primary, .ghost, .room-actions button, .choice, .swatch {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 48px;
+  padding: 10px 14px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+.looks button[aria-pressed="true"] {
+  background: #1a1418;
+  color: var(--paper);
+}
+.primary {
+  width: 100%;
+  background: #f2c14e;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+.ghost {
+  margin-top: 8px;
+  width: 100%;
+  background: transparent;
+  color: var(--paper);
+  border-color: #fff6ea;
+  box-shadow: none;
+}
+
+#prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(56px + var(--safe-t));
+  transform: translateX(-50%);
+  display: none;
+  z-index: 4;
+  width: min(92vw, 340px);
+}
+#prompt.on { display: block; }
+#prompt button {
+  width: 100%;
+  border: 3px solid var(--ink);
+  background: #fff6ea;
+  min-height: 52px;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 22px;
+  box-shadow: 4px 4px 0 rgba(42, 28, 36, 0.4);
+}
+
+#joy {
+  position: absolute;
+  left: calc(12px + var(--safe-l));
+  bottom: calc(12px + var(--safe-b));
+  width: 104px;
+  height: 104px;
+  display: none;
+  z-index: 4;
+  touch-action: none;
+}
+#joy.on { display: block; }
+#joy .base {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 246, 234, 0.85);
+  background: rgba(26, 18, 32, 0.35);
+  position: relative;
+}
+#joy .knob {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  left: 26px;
+  top: 26px;
+  border-radius: 50%;
+  background: #fff6ea;
+  border: 3px solid #2a1c24;
+}
+
+#surprise {
+  position: absolute;
+  right: calc(14px + var(--safe-r));
+  bottom: calc(22px + var(--safe-b));
+  display: none;
+  z-index: 4;
+  border: 3px solid var(--ink);
+  background: #f4b8c5;
+  min-height: 52px;
+  padding: 8px 12px;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 18px;
+  box-shadow: 3px 3px 0 rgba(42, 28, 36, 0.4);
+}
+#surprise.on { display: block; }
+
+#room {
+  display: none;
+  background: var(--paper);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#room.on { display: block; }
+#room .scene {
+  height: 148px;
+  position: relative;
+  border-bottom: 4px solid var(--ink);
+}
+#room .scene canvas {
+  width: 100%;
+  height: 148px;
+  image-rendering: pixelated;
+  display: block;
+}
+#room .body {
+  padding: 14px 14px calc(24px + var(--safe-b));
+}
+#room h2 {
+  margin: 0 0 4px;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 32px;
+  line-height: 1;
+}
+#room .vibe {
+  margin: 0 0 12px;
+  color: #6a4c58;
+}
+.card {
+  border: 3px solid var(--ink);
+  background: #fff;
+  padding: 12px;
+  margin: 0 0 10px;
+  box-shadow: 3px 3px 0 rgba(42, 28, 36, 0.12);
+}
+.card h3 { margin: 0 0 6px; font-size: 20px; }
+.card p { margin: 0; line-height: 1.4; }
+.ar {
+  font-size: 28px;
+  line-height: 1.6;
+  text-align: right;
+  direction: rtl;
+  margin: 8px 0;
+}
+.muted { color: #6a4c58; }
+.room-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.room-actions button { flex: 1; }
+.room-actions .done { background: #f2c14e; }
+.choice {
+  width: 100%;
+  text-align: left;
+  margin: 0 0 8px;
+  background: #fff;
+}
+.timer {
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 42px;
+  text-align: center;
+  margin: 8px 0;
+}
+.puzzle, .paint {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 12px;
+  touch-action: manipulation;
+}
+.puzzle { grid-template-columns: repeat(3, 1fr); }
+.paint { grid-template-columns: repeat(16, 1fr); gap: 0; border: 3px solid var(--ink); background: #fffaf3; }
+.puzzle button {
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  background: #efe6ff;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 28px;
+  padding: 0;
+}
+.puzzle button.empty { background: #d9d0c8; }
+.paint button {
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  background: #fffaf3;
+}
+.paint button.line { background: #2a1c24; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.swatch { width: 36px; min-height: 36px; padding: 0; }
+.swatch[aria-pressed="true"] { outline: 3px solid #e07a8a; }
+.pages { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.pages button { min-height: 40px; border: 3px solid var(--ink); background: #fff; padding: 6px 10px; }
+.pages button[aria-pressed="true"] { background: #f2c14e; }
+ol.steps { margin: 8px 0 0; padding-left: 18px; }
+ol.steps li { margin: 4px 0; }
+a.out {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border: 3px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  min-height: 48px;
+  padding: 12px;
+  margin: 0 0 8px;
+  box-shadow: 3px 3px 0 rgba(42, 28, 36, 0.12);
+}
+#toast {
+  position: absolute;
+  left: 50%;
+  top: calc(56px + var(--safe-t));
+  transform: translateX(-50%);
+  background: #2a1c24;
+  color: #fff6ea;
+  padding: 8px 12px;
+  border: 3px solid #fff6ea;
+  display: none;
+  z-index: 8;
+  font-family: "Pixelify Sans", sans-serif;
+  max-width: 90vw;
+  text-align: center;
+}
+#toast.on { display: block; }
+
+@media (min-width: 720px) {
+  #app {
+    max-width: 430px;
+    margin: 0 auto;
+    border-left: 4px solid #2a1c24;
+    border-right: 4px solid #2a1c24;
+  }
+  body { background: #120c16; }
+}
