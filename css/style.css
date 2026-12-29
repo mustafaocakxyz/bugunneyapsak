@@ -37,10 +37,10 @@ body { margin: 0; background: #83bee9; overflow: hidden; }
   background: url("../art/valley.webp") center / 100% 100% no-repeat;
   user-select: none;
 }
-@media (max-aspect-ratio: 1/1) {
-  #app { background-image: url("../art/valley-mobile.webp"); background-size: cover; }
+@media (max-aspect-ratio: 4/5) {
+  #app { background-image: url("../art/valley-mobile.webp"); }
 }
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 7/5) {
+@media (max-aspect-ratio: 7/5) {
   #app { background-size: cover; }
 }
 svg { width: 1em; height: 1em; shape-rendering: crispEdges; overflow: visible; }
@@ -109,6 +109,9 @@ header {
 }
 .playing #lookLabel {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
@@ -131,7 +134,7 @@ body:has(#muteBtn[aria-pressed="false"]) #waves { display: none; }
 }
 h1 {
   position: absolute;
-  top: max(9%, 70px);
+  top: max(9%, 86px);
   width: 100%;
   margin: 0;
   font: 700 min(12cqh, 15cqw)/.9 var(--pixel);
@@ -188,7 +191,7 @@ h1 .heart:last-child { transform: rotate(10deg); }
 }
 #startBtn svg { width: .77em; }
 @media (max-aspect-ratio: 1/1) {
-  h1 { top: max(15%, 72px); }
+  h1 { top: max(15%, 82px); }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   h1 { top: 5%; font-size: min(13cqh, 8cqw); }
@@ -196,7 +199,7 @@ h1 .heart:last-child { transform: rotate(10deg); }
   #startBtn { width: min(42%, 260px); bottom: 5%; height: max(42px, 12cqh); font-size: 21px; }
 }
 @media (max-height: 540px) and (max-width: 560px) {
-  h1 { top: 68px; font-size: 10cqh; }
+  h1 { top: 76px; font-size: 10cqh; }
   .friends { height: 31%; bottom: 22%; }
 }
 #petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
