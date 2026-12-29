@@ -89,7 +89,7 @@ export const activities = [
     id: "youtube", name: "YouTube İzle", x: 139, y: 502, tint: "#a6ceeb",
     ideas: [
       { image: "sehir", text: "Birlikte gitmek istediğin bir şehrin yürüyüş videosunu aç. Çayını alıp 15 dakikalık bir geziye çık." },
-      { image: "atolye", text: "Bugün küçük bir atölyeye konuk ol. YouTube’da bir el sanatçısının eseri üzerinde uğraşmasını iste." },
+      { image: "atolye", text: "Bugün küçük bir atölyeye konuk ol. YouTube’da bir el sanatçısının eseri üzerinde uğraşmasını izle." },
       { image: "belgesel", text: "Merak ettiğin herhangi bir şey hakkında (ülke, hayvan, insan…) kısa bir belgesel seç. Öğrendiğin en şaşırtıcı şeyi akşam bana da anlat!" },
     ],
   },
