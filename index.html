@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#62c4fa">
-  <title>Bugün Ne Yapsak?</title>
+  <title>Bugün Ne Yapsam?</title>
   <meta name="description" content="Çiçek Köyü’nde küçük bir gezintiye çık. On bir evin her birinde gününe güzellik katacak bir fikir var.">
-  <meta property="og:title" content="Bugün Ne Yapsak?">
+  <meta property="og:title" content="Bugün Ne Yapsam?">
   <meta property="og:image" content="https://mustafaocakxyz.github.io/bugunneyapsak/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -45,36 +45,30 @@
     <symbol id="home" viewBox="0 0 16 16">
       <path fill="currentColor" d="M7 1h2v1h1v1h1v1h1V2h2v4h1v1h1v2h-2v6H9v-5H7v5H2V9H0V7h1V6h1V5h1V4h1V3h1V2h2z"/>
     </symbol>
-    <symbol id="hanger" viewBox="0 0 20 20">
-      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7.5 6A2.5 2.5 0 1 1 10 8.5V10L1.5 15v1h17v-1L10 10"/>
-    </symbol>
   </svg>
   <main id="app">
     <header>
       <button class="small" id="homeBtn" aria-label="Ana ekrana dön" hidden><svg><use href="#home"/></svg></button>
       <span id="townName">Çiçek Köyü</span>
-      <button class="small" id="lookBtn" aria-label="Kıyafeti değiştir"><svg><use href="#hanger"/></svg></button>
+      <button class="small" id="lookBtn">
+        <img src="art/niqab-front.webp" alt="">
+        <span id="lookLabel">Peçeni tak</span>
+      </button>
       <button class="small" id="muteBtn" aria-label="Ses"><svg><use href="#speaker"/></svg></button>
     </header>
     <section id="title">
-      <div class="logo">
-        <h1>
-          <span><svg class="heart"><use href="#heart"/></svg>Bugün<svg class="heart"><use href="#heart"/></svg></span>
-          <span>Ne Yapsak?</span>
-        </h1>
-        <div class="ribbon">Senin için, sevgilim</div>
-      </div>
+      <h1>
+        <span><svg class="heart"><use href="#heart"/></svg>Bugün<svg class="heart"><use href="#heart"/></svg></span>
+        <span>Ne Yapsam?</span>
+      </h1>
       <div class="friends">
-        <img id="hero" alt="Çiçekli siyah nikaplı karakter" src="art/niqab-front.webp">
+        <img id="hero" alt="Çiçekli siyah başörtülü karakter" src="art/hijab-front.webp">
         <div class="kitty">
           <svg class="heart"><use href="#heart"/></svg>
           <img src="art/cat.webp" alt="">
         </div>
       </div>
-      <div class="menu">
-        <button id="startBtn" class="primary"><svg><use href="#play"/></svg>Köye gir</button>
-        <button id="surpriseTitle"><svg><use href="#dice"/></svg>Şaşırt beni</button>
-      </div>
+      <button id="startBtn" class="primary"><svg><use href="#play"/></svg>Köye gir</button>
     </section>
     <section id="village" aria-label="Çiçek Köyü" hidden>
       <div id="viewport">

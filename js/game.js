@@ -16,7 +16,7 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 // Start each house at a random idea, then cycle through all of them.
 const upcoming = new Map(activities.map(h => [h, nextIndex(h.ideas.length)]));
 const saveKey = "bugun-ne-yapsak";
-let look = "niqab";
+let look = "hijab";
 let muted = false;
 let audio;
 let camera = 0;
@@ -34,15 +34,16 @@ let zoom;
 
 try {
   const saved = JSON.parse(localStorage.getItem(saveKey));
-  if (saved?.look === "hijab") look = "hijab";
+  if (saved?.look === "niqab") look = "niqab";
   muted = !!saved?.muted;
 } catch { /* Use the defaults when browser storage is unavailable. */ }
 
 function updateControls(save = false) {
   byId("hero").src = `art/${look}-front.webp`;
   byId("hero").alt = look === "niqab" ? "Çiçekli siyah nikaplı karakter" : "Çiçekli siyah başörtülü karakter";
-  byId("lookBtn").title = look === "niqab" ? "Başörtüsüne geç" : "Nikaba geç";
-  byId("lookBtn").setAttribute("aria-label", byId("lookBtn").title);
+  const label = look === "niqab" ? "Peçeni çıkar" : "Peçeni tak";
+  byId("lookLabel").textContent = label;
+  byId("lookBtn").title = label;
   byId("muteBtn").setAttribute("aria-pressed", !muted);
   if (save) {
     try {
@@ -144,8 +145,9 @@ function surprise() {
   // A quick pick skips the walk. Returning lands at the suggested door.
   const house = activities[nextIndex(activities.length, lastPick)];
   Object.assign(player, door(house), { dir: "down" });
-  startPlay();
+  camera = cameraFor(player.y);
   openRoom(house);
+  repaint();
 }
 
 function visit(house) {
@@ -353,7 +355,7 @@ byId("muteBtn").onclick = () => {
   updateControls(true);
   chime([659]);
 };
-byId("surprise").onclick = byId("surpriseTitle").onclick = surprise;
+byId("surprise").onclick = surprise;
 enter.onclick = () => { if (nearby) openRoom(nearby); };
 another.onclick = () => { if (!room.hasAttribute("aria-busy")) showIdea(); };
 byId("close").onclick = byId("back").onclick = () => room.close();
