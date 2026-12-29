@@ -364,6 +364,13 @@ h3 { margin: 0 0 .5em; font-size: 20px; color: #a33757; font-weight: 800; }
 p { font-size: clamp(17px,4.6vw,20px); line-height: 1.5; margin: 0 0 24px; text-wrap: pretty; }
 article > button:not(.small) { width: 100%; font-size: 22px; }
 #another { background: none; border: none; box-shadow: none; margin-top: 10px; font: 800 16px Nunito; height: 44px; }
+@media (max-height: 730px) {
+  .illustration { height: 24dvh; margin-bottom: 12px; }
+  .divider { margin: 7px auto; }
+  p { margin-bottom: 14px; font-size: 17px; line-height: 1.4; }
+  h3 { font-size: 18px; }
+  #another { margin-top: 5px; }
+}
 @media (max-height: 540px) {
   .playing { --map-width: min(100%, max(310px, 90dvh)); }
   #viewport { bottom: calc(74px + var(--bottom)); top: calc(55px + var(--top)); }
@@ -374,6 +381,16 @@ article > button:not(.small) { width: 100%; font-size: 22px; }
   #joy { width: 64px; height: 64px; }
   #knob { width: 39px; height: 39px; }
   .illustration { height: 100px; margin-bottom: 12px; }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  dialog { width: min(92vw, 680px); }
+  article { padding: 16px 4% 4px 36%; }
+  .illustration { position: absolute; inset: 0 67% 0 0; height: auto; margin: 0; border: 0; border-right: 3px solid var(--ink); }
+  .illustration img { width: 74%; }
+  .illustration svg { font-size: 14px; }
+  h2 { font-size: 24px; margin-inline: 34px; }
+  p { font-size: 16px; }
+  #close { top: 6px; right: 6px; width: 39px; height: 39px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

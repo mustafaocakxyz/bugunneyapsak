@@ -67,7 +67,9 @@ function chime(notes) {
 }
 
 function showIdea() {
-  const index = nextIndex(current.ideas.length, previous.get(current.id));
+  // Start somewhere new each visit to the game, then show every idea before repeating.
+  const last = previous.get(current.id);
+  const index = last === undefined ? nextIndex(current.ideas.length) : (last + 1) % current.ideas.length;
   previous.set(current.id, index);
   const idea = current.ideas[index];
   byId("recipe").hidden = !idea.title;
@@ -122,7 +124,9 @@ const signs = activities.map(house => {
       draw();
     }
   });
-  sign.addEventListener("blur", repaint);
+  sign.addEventListener("blur", e => {
+    if (!e.relatedTarget?.closest("#signs")) repaint();
+  });
   byId("signs").append(sign);
   return sign;
 });

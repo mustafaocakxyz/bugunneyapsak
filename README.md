@@ -1,17 +1,17 @@
 # Bugün Ne Yapsak?
 
-Sıkılınca kaydırmak yerine açılacak küçük bir pixel oyun. Köyde yürü, bir kapı seç, kısa bir şey yap.
+Çiçek Köyü'nde 11 ev, 36 fikir. Bir kapı seç, resimli notunu oku ve telefonu bir kenara bırak. Oyunda süre tutmak, puan toplamak ya da görev tamamlamak yok.
 
 ## Nasıl oynanır
 
-- Telefonda parmağınla yere dokun, karakter oraya yürür.
-- Sol alttaki çubukla da yürüyebilirsin.
-- Bir kapıya yaklaşınca **gir** düğmesi çıkar.
-- Odadan çıkınca köye dönersin.
+- **Köye gir** ile gezintiye başla. Yola dokunarak, sol alttaki çubuğu sürükleyerek veya yön tuşlarıyla yürü.
+- Bir eve ya da tabelasına dokun. Karakter kapıya yürüyünce not açılır. Kapıya kendin yaklaşırsan sağ altta evin adı belirir.
+- **Başka bir fikir** ile aynı evdeki diğer önerilere göz at. **Köye dön** ile kaldığın kapıdan devam et.
+- **Şaşırt beni** doğrudan rastgele bir evden öneri getirir.
 
 Kapılar: Kitap Oku, Kur'an Oku, Tarif Dene, Yürüyüş Yap, Bir Sevdiğini Ara, Sure Ezberle, Hadis Oku, Spor Yap, Bulmaca Çöz, Boyama Yap, YouTube İzle.
 
-Tarifler smoothie, soğuk kahve ve küçük tatlılar. YouTube odası kısa ve bilerek izlemek için arama önerir.
+Tarif evinde altı içecek ve tatlı fikri, diğer evlerin her birinde üç öneri var. Metinler `js/content.js`, evler `art/houses/`, not resimleri `art/ideas/` içinde.
 
 ## Yerelde açmak
 
@@ -20,6 +20,8 @@ python3 -m http.server 8765
 ```
 
 Sonra `http://127.0.0.1:8765` adresini aç.
+
+Evleri, görselleri ve yürüyüş yollarını kontrol etmek için Node.js 22.7+ ile `node --test` çalıştır. Oyun için Node.js veya derleme gerekmez.
 
 ## GitHub Pages
 
