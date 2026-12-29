@@ -93,10 +93,14 @@ async function showIdea() {
     if (pendingImage === image && room.open) another.textContent = "Hazırlanıyor…";
   }, 150);
   // Don't trap the player if the asset is missing or the connection stalls.
-  const timeout = setTimeout(() => { image.removeAttribute("src"); }, 8000);
+  let timeout;
   try {
-    await image.decode();
+    await Promise.race([
+      image.decode(),
+      new Promise((_, reject) => { timeout = setTimeout(reject, 8000); }),
+    ]);
   } catch {
+    image.removeAttribute("src");
     image.hidden = true; // Keep the illustrated heart as a fallback.
   } finally {
     clearTimeout(hint);
