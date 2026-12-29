@@ -7,12 +7,14 @@ const canvas = byId("view");
 const village = byId("village");
 const room = byId("room");
 const enter = byId("enterBtn");
+const another = byId("another");
 const joy = byId("joy");
 const player = { ...start, dir: "down", step: 0 };
 const keys = new Set();
 const stick = { x: 0, y: 0 };
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const previous = new Map();
+// Start each house at a random idea, then cycle through all of them.
+const upcoming = new Map(activities.map(h => [h, nextIndex(h.ideas.length)]));
 const saveKey = "bugun-ne-yapsak";
 let look = "niqab";
 let muted = false;
@@ -22,6 +24,8 @@ let path = [];
 let destination;
 let nearby;
 let current;
+let pendingImage;
+let prefetchedImage;
 let lastPick;
 let lastFrame;
 let frame;
@@ -66,17 +70,54 @@ function chime(notes) {
   });
 }
 
-function showIdea() {
-  // Start somewhere new each visit to the game, then show every idea before repeating.
-  const last = previous.get(current.id);
-  const index = last === undefined ? nextIndex(current.ideas.length) : (last + 1) % current.ideas.length;
-  previous.set(current.id, index);
-  const idea = current.ideas[index];
-  byId("ideaImage").src = `art/ideas/${idea.image ?? current.id}.png`;
+function requestImage(house) {
+  const idea = house.ideas[upcoming.get(house)];
+  const src = `art/ideas/${idea.image ?? house.id}.png`;
+  if (prefetchedImage?.getAttribute("src") === src) return prefetchedImage;
+  const image = new Image();
+  image.alt = "";
+  image.src = src;
+  return image;
+}
+
+async function showIdea() {
+  const house = current;
+  const index = upcoming.get(house);
+  const idea = house.ideas[index];
+  const image = requestImage(house);
+  prefetchedImage = null;
+  pendingImage = image;
+  room.setAttribute("aria-busy", "true");
+  another.setAttribute("aria-disabled", "true");
+  const hint = setTimeout(() => {
+    if (pendingImage === image && room.open) another.textContent = "Hazırlanıyor…";
+  }, 150);
+  // Don't trap the player if the asset is missing or the connection stalls.
+  const timeout = setTimeout(() => { image.removeAttribute("src"); }, 8000);
+  try {
+    await image.decode();
+  } catch {
+    image.hidden = true; // Keep the illustrated heart as a fallback.
+  } finally {
+    clearTimeout(hint);
+    clearTimeout(timeout);
+  }
+  if (!room.open || pendingImage !== image) return;
+
+  // Insert the decoded element itself, not another copy that may still be loading.
+  image.id = "ideaImage";
+  byId("ideaImage").replaceWith(image);
+  byId("ideaHeart").toggleAttribute("hidden", !image.hidden);
   byId("recipe").hidden = !idea.title;
   byId("recipe").textContent = idea.title || "";
   byId("suggestion").textContent = idea.text;
+  another.textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
+  another.removeAttribute("aria-disabled");
+  room.removeAttribute("aria-busy");
   room.scrollTop = 0;
+  const next = (index + 1) % house.ideas.length;
+  upcoming.set(house, next);
+  if (house.ideas[next].image !== idea.image) prefetchedImage = requestImage(house);
 }
 
 function openRoom(house) {
@@ -85,10 +126,14 @@ function openRoom(house) {
   current = house;
   lastPick = activities.indexOf(house);
   byId("activity").textContent = house.name;
-  byId("another").textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
+  byId("ideaImage").hidden = true;
+  byId("ideaHeart").removeAttribute("hidden");
+  byId("recipe").hidden = true;
+  byId("suggestion").textContent = "";
+  another.textContent = "Hazırlanıyor…";
   room.style.setProperty("--tint", house.tint);
-  showIdea();
   room.showModal();
+  showIdea();
   chime([659, 784, 988]);
 }
 
@@ -110,6 +155,7 @@ function visit(house) {
   }
   path = route(player, door(house));
   destination = house;
+  prefetchedImage = requestImage(house); // Warm the cache during the walk.
   repaint();
 }
 
@@ -306,7 +352,7 @@ byId("muteBtn").onclick = () => {
 };
 byId("surprise").onclick = byId("surpriseTitle").onclick = surprise;
 enter.onclick = () => { if (nearby) openRoom(nearby); };
-byId("another").onclick = showIdea;
+another.onclick = () => { if (!room.hasAttribute("aria-busy")) showIdea(); };
 byId("close").onclick = byId("back").onclick = () => room.close();
 room.onclose = repaint;
 for (let i = 0; i < 16; i++) {

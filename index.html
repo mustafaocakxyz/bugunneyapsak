@@ -94,11 +94,14 @@
       <article>
         <button class="small" id="close" aria-label="Kapat">×</button>
         <div class="illustration">
-          <svg><use href="#spark"/></svg><img id="ideaImage" alt=""><svg><use href="#spark"/></svg>
+          <svg><use href="#spark"/></svg>
+          <img id="ideaImage" alt="">
+          <svg id="ideaHeart" aria-hidden="true" hidden><use href="#heart"/></svg>
+          <svg><use href="#spark"/></svg>
         </div>
         <h2 id="activity"></h2>
         <div class="divider"><svg><use href="#heart"/></svg></div>
-        <div aria-live="polite">
+        <div id="ideaText" aria-live="polite">
           <h3 id="recipe" hidden></h3>
           <p id="suggestion"></p>
         </div>

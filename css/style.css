@@ -357,6 +357,10 @@ article { padding: 0 7% 12px; }
 .illustration img { width: 57%; height: 81%; object-fit: contain; filter: drop-shadow(0 5px 0 #60273530); }
 .illustration svg { font-size: 25px; transform: translateY(-1.3em); }
 .illustration svg:last-child { transform: translateY(1.4em); }
+#ideaHeart { width: 28%; height: 55%; transform: none; }
+dialog[aria-busy="true"] #ideaHeart { animation: heartbeat 1s ease-in-out infinite; }
+@keyframes heartbeat { 50% { transform: scale(1.12); } }
+#another[aria-disabled] { cursor: progress; }
 h2 { font: 700 clamp(27px, 7.6vw, 36px)/1.06 var(--pixel); margin: 0; }
 .divider { display: flex; align-items: center; gap: 10px; margin: 12px auto; width: 68%; }
 .divider::before, .divider::after { content: ""; flex: 1; border-bottom: 2px dashed #e5b282; }
