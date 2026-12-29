@@ -72,6 +72,7 @@ function showIdea() {
   const index = last === undefined ? nextIndex(current.ideas.length) : (last + 1) % current.ideas.length;
   previous.set(current.id, index);
   const idea = current.ideas[index];
+  byId("ideaImage").src = `art/ideas/${idea.image ?? current.id}.png`;
   byId("recipe").hidden = !idea.title;
   byId("recipe").textContent = idea.title || "";
   byId("suggestion").textContent = idea.text;
@@ -84,7 +85,6 @@ function openRoom(house) {
   current = house;
   lastPick = activities.indexOf(house);
   byId("activity").textContent = house.name;
-  byId("ideaImage").src = `art/ideas/${house.id}.png`;
   byId("another").textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
   room.style.setProperty("--tint", house.tint);
   showIdea();

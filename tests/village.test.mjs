@@ -9,8 +9,9 @@ test("each house has its own art, tappable door and distinct suggestions", () =>
   for (const house of activities) {
     assert.equal(houseAt(house), house);
     assert.ok(!blocked(door(house)), house.name);
-    for (const folder of ["houses", "ideas"]) {
-      const file = new URL(`../art/${folder}/${house.id}.png`, import.meta.url);
+    const images = house.ideas.map(idea => `ideas/${idea.image ?? house.id}`);
+    for (const path of [`houses/${house.id}`, ...images]) {
+      const file = new URL(`../art/${path}.png`, import.meta.url);
       assert.ok(existsSync(file), file.href);
     }
     const texts = house.ideas.map(idea => idea.text.trim());
@@ -18,6 +19,7 @@ test("each house has its own art, tappable door and distinct suggestions", () =>
     assert.equal(new Set(texts).size, texts.length);
     if (house.id === "tarif") {
       assert.ok(house.ideas.every(idea => idea.title?.trim()));
+      assert.equal(new Set(images).size, house.ideas.length);
     }
   }
 });

@@ -3,12 +3,12 @@ export const activities = [
   {
     id: "tarif", name: "Tarif Dene", x: 90, y: 88, tint: "#ffc5bf",
     ideas: [
-      { title: "Bebe Bisküvülü Smoothie", text: "Bir muz, birkaç bebe bisküvisi ve soğuk süt… Üstüne de bir tutam tarçın. Çocukluğunun tadı bir bardakta!" },
-      { title: "Çilekli Protein Shake", text: "Bir avuç çilek, süzme yoğurt ve sütle pembe bir shake yap. Bir kaşık fıstık ezmesi de çok yakışır." },
-      { title: "Bardakta Tiramisu", text: "Biraz kahve, labne, birkaç kedi dili ve bol kakao. İki küçük bardak hazırlasan, birini de bana ayırsan?" },
-      { title: "Buzlu Muzlu Latte", text: "Olgun bir muz, soğuk süt, bir fincan espresso ve bol buzla kendi kahve dükkânını aç. İlk müşterin ben olayım!" },
-      { title: "Çilekli Yoğurt Kırıkları", text: "Yoğurt, bal, çilek dilimleri ve minicik bitter çikolata parçaları… Dondurucuda seni bekleyen çıtır bir yaz tatlısı olsun." },
-      { title: "Hurma Topları", text: "Hurma, ceviz ve kakaoyla lokmalık toplar yap. Hindistan cevizine bulayınca minik kartoplarına benziyorlar." },
+      { title: "Bebe Bisküvülü Smoothie", image: "smoothie", text: "Bir muz, birkaç bebe bisküvisi ve soğuk süt… Üstüne de bir tutam tarçın. Çocukluğunun tadı bir bardakta!" },
+      { title: "Çilekli Protein Shake", image: "shake", text: "Bir avuç çilek, süzme yoğurt ve sütle pembe bir shake yap. Bir kaşık fıstık ezmesi de çok yakışır." },
+      { title: "Bardakta Tiramisu", image: "tiramisu", text: "Biraz kahve, labne, birkaç kedi dili bisküvi ve bol kakao. İki küçük bardak hazırlasan, birini de bana ayırsan?" },
+      { title: "Buzlu Muzlu Latte", image: "latte", text: "Olgun bir muz, soğuk süt, bir fincan espresso ve bol buzla kendi kahve dükkânını aç. İlk müşterin ben olayım!" },
+      { title: "Çilekli Yoğurt Kırıkları", image: "yogurt", text: "Ballı yoğurdu yağlı kâğıda yay. Üstüne çilek dilimleri ve bitter çikolata serp. Dondurup kırınca çıtır çıtır!" },
+      { title: "Hurma Topları", image: "hurma", text: "Hurma, ceviz ve kakaoyla lokmalık toplar yap. Hindistan cevizine bulayınca minik kartoplarına benziyorlar." },
     ],
   },
   {
