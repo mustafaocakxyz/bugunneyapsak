@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bugun-ne-yapsam-notifications",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "vars": {
+    "ALLOWED_ORIGIN": "https://mustafaocakxyz.github.io",
+    "VAPID_SUBJECT": "https://mustafaocakxyz.github.io"
+  },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bugun-ne-yapsam-notifications",
+      // Local development only; replace with the real ID before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MUTATION_LIMIT",
+      "namespace_id": "94171657",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}

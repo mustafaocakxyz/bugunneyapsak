@@ -13,6 +13,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="app-icon-192.png">
   <link rel="preload" href="fonts/pixelify-700.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -69,6 +71,7 @@
         </div>
       </div>
       <button id="startBtn" class="primary"><svg><use href="#play"/></svg>Köye gir</button>
+      <button id="appSettings" type="button" aria-haspopup="dialog">Uygulamayı yükle</button>
     </section>
     <section id="village" aria-label="Çiçek Köyü" hidden>
       <div id="viewport">
@@ -103,7 +106,25 @@
         <button id="another">Başka bir fikir</button>
       </article>
     </dialog>
+    <dialog id="appInfo" aria-labelledby="appInfoTitle">
+      <button type="button" class="small" id="appInfoClose" aria-label="Kapat">×</button>
+      <h2 id="appInfoTitle">Köy cebinde</h2>
+      <p id="installHelp">iPhone’da bu sayfayı Safari’de aç. <strong>Paylaş → Ana Ekrana Ekle</strong> seçeneğine dokun, sonra oyunu ana ekranındaki simgeden aç.</p>
+      <p id="appOffline" role="status">Çevrimdışı oyun hazırlanıyor…</p>
+      <button id="appUpdate" type="button" hidden>Yeni sürümü aç</button>
+      <section id="reminderSettings" aria-labelledby="reminderTitle">
+        <h3 id="reminderTitle">Günlük hatırlatma</h3>
+        <p id="reminderStatus" role="status">Hatırlatmaları açmak için oyunu ana ekranındaki simgeden başlat.</p>
+        <form id="reminderForm" hidden>
+          <label for="reminderTime">Hatırlatma saati</label>
+          <input id="reminderTime" type="time" value="17:00" required>
+          <button type="submit" class="primary" id="reminderSave">Hatırlatmayı aç</button>
+          <button type="button" id="reminderOff" hidden>Hatırlatmayı kapat</button>
+        </form>
+      </section>
+    </dialog>
   </main>
   <script type="module" src="js/game.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
