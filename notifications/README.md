@@ -43,7 +43,7 @@ Run these commands from `notifications/` with Node.js 22.19 or newer. Keep the C
 
    Cloudflare stores these as Worker secrets. Never commit the private key or upload it to GitHub Pages. `VAPID_SUBJECT` defaults to the public site URL and can be changed to a real contact `mailto:` URL or public HTTPS URL in `wrangler.jsonc`. For subsequent deploys without a key change, use `npx wrangler deploy`; Wrangler preserves the existing secrets.
 
-4. Use the `workers.dev` URL printed by Wrangler as the frontend API base URL. `GET /config` at that URL should return exactly `{ "publicKey": "…" }` with `Access-Control-Allow-Origin: https://mustafaocakxyz.github.io` when called with the production `Origin` header. Then opt in from the actual app, choose a time a few minutes ahead and confirm delivery on a real device. Recheck with opt-out. Apple Web Push on iPhone requires the app to be opened from the Home Screen.
+4. `GET /config` at the `workers.dev` URL printed by Wrangler should return exactly `{ "publicKey": "…" }` with `Access-Control-Allow-Origin: https://mustafaocakxyz.github.io` when called with the production `Origin` header. Set `reminderApi` in `js/reminder-config.js` to that HTTPS URL, run `node scripts/offline-assets.mjs` and `node --test` from the repository root, and publish the changes to GitHub Pages. Then opt in from the actual app, choose a time a few minutes ahead and confirm delivery on a real device. Recheck with opt-out. Apple Web Push on iPhone requires the app to be opened from the Home Screen.
 
 ## API
 
