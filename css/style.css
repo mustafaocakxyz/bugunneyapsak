@@ -190,6 +190,18 @@ h1 .heart:last-child { transform: rotate(10deg); }
   font-size: clamp(24px, 3.7cqh, 34px);
 }
 #startBtn svg { width: .77em; }
+#appSettings {
+  position: absolute;
+  left: 50%;
+  bottom: max(4px, calc(4cqh - 12px));
+  translate: -50% 0;
+  height: 36px;
+  padding: 0 10px 2px;
+  border-width: 2px;
+  border-radius: 9px;
+  font: 800 14px/1 Nunito, sans-serif;
+  white-space: nowrap;
+}
 @media (max-aspect-ratio: 1/1) {
   h1 { top: max(15%, 82px); }
 }
@@ -197,6 +209,7 @@ h1 .heart:last-child { transform: rotate(10deg); }
   h1 { top: 5%; font-size: min(13cqh, 8cqw); }
   .friends { height: 41%; bottom: 22%; }
   #startBtn { width: min(42%, 260px); bottom: 5%; height: max(42px, 12cqh); font-size: 21px; }
+  #appSettings { left: auto; right: 12px; bottom: 5%; translate: none; font-size: 13px; }
 }
 @media (max-height: 540px) and (max-width: 560px) {
   h1 { top: 76px; font-size: 10cqh; }
@@ -358,6 +371,25 @@ h3 { margin: 0 0 .5em; font-size: 20px; color: #a33757; font-weight: 800; }
 p { font-size: clamp(17px,4.6vw,20px); line-height: 1.5; margin: 0 0 24px; text-wrap: pretty; }
 article > button:not(.small) { width: 100%; font-size: 22px; }
 #another { background: none; border: none; box-shadow: none; margin-top: 10px; font: 800 16px Nunito; height: 44px; }
+#appInfo { padding: 22px 18px 25px; }
+#appInfoClose { position: absolute; top: 10px; right: 10px; font: 800 24px Nunito, sans-serif; }
+#appInfo h2 { margin: 0 42px 12px; font-size: 26px; }
+#appInfo p { margin: 0 0 12px; font-size: 16px; }
+#appInfo #appOffline { color: #46623d; font-size: 14px; }
+#appInfo #appUpdate { margin: 0 auto 15px; }
+#reminderSettings { border-top: 2px dashed #e5b282; padding-top: 12px; }
+#reminderForm { display: grid; justify-items: center; gap: 10px; }
+#reminderForm input {
+  min-height: 42px;
+  color: var(--ink);
+  background: #fffdf2;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+}
+#appInfo button:not(.small) { font: 800 16px/1 Nunito, sans-serif; height: 44px; }
+#appInfo button:disabled { opacity: .6; cursor: default; }
 @media (max-height: 730px) {
   .illustration { height: 24dvh; margin-bottom: 12px; }
   .divider { margin: 7px auto; }
