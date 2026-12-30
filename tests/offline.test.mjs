@@ -16,6 +16,11 @@ test("the offline asset list matches the release and the manifest stays within t
   assert.equal(new URL(manifest.scope, scope).href, scope);
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.lang, "tr");
+  const cached = runInNewContext(`${read("offline-assets.js")}\nOFFLINE_ASSETS`);
+  assert.ok(cached.every(path => !path.includes("//")));
+  for (const asset of ["art/apple.webp", "art/ideas/atolye.png", "fonts/pixelify-700.ttf", "js/game.js"]) {
+    assert.ok(cached.includes(asset), `${asset} is available offline`);
+  }
   for (const icon of manifest.icons) {
     const png = readFileSync(new URL(icon.src, root));
     const [width, height] = icon.sizes.split("x").map(Number);
