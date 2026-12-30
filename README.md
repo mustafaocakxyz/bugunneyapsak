@@ -37,3 +37,5 @@ Oyun için Node.js veya derleme gerekmez. Oyun dosyaları değiştiğinde Node.j
 Bu klasör olduğu gibi yayınlanır. Pages kaynağı `main` dalının köküdür. Site adresi `https://mustafaocakxyz.github.io/bugunneyapsak/` olur. CSS, yazı tipleri ve betikler göreli yollar kullanır.
 
 Kurulu uygulama internete bağlandığında yeni sürümü kontrol eder. Hazır olduğunda **Hatırlatmalar → Yeni sürümü aç** seçeneğiyle geçebilir veya oyunu kapatıp yeniden açabilirsin.
+
+Günlük bildirimlerin ücretsiz Cloudflare Worker kurulumu `notifications/README.md` dosyasındadır. Worker bağlanana kadar oyunu yükleme ve çevrimdışı oynama çalışır; hatırlatma ayarları etkinleşmez.
