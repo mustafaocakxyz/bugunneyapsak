@@ -31,7 +31,7 @@ if (standalone) {
 
 function showReminderControls() {
   const enabled = reminder.enabled === true && !!subscription;
-  off.hidden = !reminder.enabled;
+  off.hidden = !reminder.token;
   save.textContent = enabled ? "Saati kaydet" : "Hatırlatmayı aç";
   status.textContent = enabled
     ? `Hatırlatma her gün ${reminder.time} civarında gelir.`
@@ -49,11 +49,11 @@ async function reminderRequest(method, payload) {
 }
 
 async function loadReminderControls() {
-  if (!standalone) return;
   if (!api) {
     status.textContent = "Günlük hatırlatmalar henüz kullanıma açık değil.";
     return;
   }
+  if (!standalone) return;
   if (!("PushManager" in window) || !("Notification" in window)) {
     status.textContent = "Bu cihaz web bildirimlerini desteklemiyor.";
     return;
@@ -117,6 +117,7 @@ form.onsubmit = async event => {
     localStorage.setItem(key, JSON.stringify(reminder));
     showReminderControls();
   } catch {
+    showReminderControls();
     status.textContent = Notification.permission === "denied"
       ? "Bildirimler kapalı. Cihazının bildirim ayarlarından oyunu seç."
       : "Hatırlatma kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.";
@@ -130,8 +131,8 @@ off.onclick = async () => {
   save.disabled = off.disabled = true;
   try {
     await reminderRequest("DELETE", { token: reminder.token });
-    await subscription?.unsubscribe();
-    subscription = null;
+    // The server stopped scheduling the reminder even if the browser cannot unsubscribe.
+    if (await subscription?.unsubscribe().catch(() => false)) subscription = null;
     reminder = { time: time.value };
     localStorage.setItem(key, JSON.stringify(reminder));
     showReminderControls();
