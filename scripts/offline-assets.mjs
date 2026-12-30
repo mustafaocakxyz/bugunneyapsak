@@ -1,14 +1,17 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 
 const root = new URL("../", import.meta.url);
+const rootPath = fileURLToPath(root);
 const paths = [
   "index.html", "manifest.webmanifest", "favicon.svg", "app-icon-192.png", "app-icon-512.png",
   ...["art", "css", "fonts", "js"].flatMap(dir => readdirSync(new URL(`${dir}/`, root), {
     recursive: true,
     withFileTypes: true,
-  }).filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`.slice(root.pathname.length))),
+  }).filter(entry => entry.isFile()).map(entry => relative(rootPath, join(entry.parentPath, entry.name)).split(sep).join("/"))),
 ].sort();
 const hash = createHash("sha256");
 for (const path of ["sw.js", ...paths]) {
