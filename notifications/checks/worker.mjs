@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID, webcrypto } from "node:crypto";
+import { createDecipheriv, createECDH, createHash, hkdfSync, randomBytes, randomUUID, webcrypto } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { after, before, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -12,7 +12,15 @@ const address = (id) => `https://fcm.googleapis.com/fcm/send/device:${id}`;
 const now = new Date("2030-01-15T06:30:00Z");
 const nextDay = new Date("2030-01-16T06:30:00Z");
 const subsequentDay = new Date("2030-01-17T06:30:00Z");
-let mf, db, worker, workerScript, vapid, recipientKey, migration;
+const nightly = new Date("2030-01-15T17:45:00Z");
+const nextNight = new Date("2030-01-16T17:45:00Z");
+const nightPayload = {
+  kind: "nightly",
+  title: "Gece hatırlatması",
+  body: "Amenerrasûlü ve Mülk Suresi’ni okumayı unutma.",
+};
+const genericPayload = { title: "Bugün Ne Yapsam?", body: "Bugünün etkinliğini seçmeye ne dersin?" };
+let mf, db, worker, workerScript, vapid, recipientKey, migrations;
 let outbound = [];
 let provider = () => new Response(null, { status: 201 });
 
@@ -29,12 +37,32 @@ function device(endpoint, time = "09:30", timezone = "Europe/Istanbul") {
     token: randomUUID(), time, timezone,
     subscription: {
       endpoint, expirationTime: null,
-      keys: { p256dh: recipientKey, auth: randomBytes(16).toString("base64url") },
+      keys: { p256dh: recipientKey.publicKey, auth: randomBytes(16).toString("base64url") },
     },
   };
 }
 
-async function fixture({ secrets = vapid, rate = 1000 } = {}) {
+function decodePush(body, device) {
+  // Decode the single RFC 8291 record as the recipient, using test-only keys.
+  const serverKey = body.subarray(21, 21 + body[20]);
+  const encrypted = body.subarray(21 + body[20]);
+  const peer = createECDH("prime256v1");
+  peer.setPrivateKey(Buffer.from(recipientKey.privateKey, "base64url"));
+  const info = Buffer.concat([Buffer.from("WebPush: info\0"), peer.getPublicKey(), serverKey]);
+  const ikm = hkdfSync("sha256", peer.computeSecret(serverKey),
+    Buffer.from(device.subscription.keys.auth, "base64url"), info, 32);
+  const salt = body.subarray(0, 16);
+  const key = Buffer.from(hkdfSync("sha256", ikm, salt, "Content-Encoding: aes128gcm\0", 16));
+  const iv = Buffer.from(hkdfSync("sha256", ikm, salt, "Content-Encoding: nonce\0", 12));
+  const decipher = createDecipheriv("aes-128-gcm", key, iv);
+  decipher.setAuthTag(encrypted.subarray(-16));
+  const decoded = Buffer.concat([decipher.update(encrypted.subarray(0, -16)), decipher.final()]);
+  const end = decoded.findLastIndex(byte => byte !== 0);
+  assert.equal(decoded[end], 2);
+  return JSON.parse(decoded.subarray(0, end).toString("utf8"));
+}
+
+async function fixture({ secrets = vapid, rate = 1000, seedLegacy } = {}) {
   const instance = new Miniflare({
     cf: false,
     telemetry: { enabled: false },
@@ -67,7 +95,10 @@ async function fixture({ secrets = vapid, rate = 1000 } = {}) {
     }],
   });
   const database = await instance.getD1Database("DB");
-  await database.batch(migration.split(";").filter((sql) => sql.trim()).map((sql) => database.prepare(sql)));
+  for (const [i, migration] of migrations.entries()) {
+    await database.batch(migration.split(";").filter((sql) => sql.trim()).map((sql) => database.prepare(sql)));
+    if (i === 0) await seedLegacy?.(database);
+  }
   return { instance, database };
 }
 
@@ -79,15 +110,19 @@ async function request(path, method = "GET", data, { requestOrigin = origin, ins
   return instance.dispatchFetch(`https://worker.test${path}`, { method, headers, body });
 }
 
-async function save(value, options) {
-  const res = await request("/reminder", "PUT", value, options);
+async function save(value, options, path = "/reminder") {
+  const res = await request(path, "PUT", value, options);
   assert.equal(res.status, 204, await res.text());
 }
 
-async function remove(value, options) {
-  const res = await request("/reminder", "DELETE", { token: value.token }, options);
+async function remove(value, options, path = "/reminder") {
+  const res = await request(path, "DELETE", { token: value.token }, options);
   assert.equal(res.status, 204, await res.text());
 }
+
+const nightlyPath = "/nightly-reminder";
+const saveNight = ({ token, subscription }, options) => save({ token, subscription }, options, nightlyPath);
+const removeNight = (record, options) => remove(record, options, nightlyPath);
 
 async function tick(at = now, cronExpression = "test-clock") {
   const result = await worker.scheduled({ scheduledTime: at, cron: cronExpression });
@@ -99,12 +134,14 @@ before(async () => {
     stdin: {
       contents: `
         import worker from './src/index.ts';
-        import { runReminders } from './src/delivery.ts';
         export default {
           fetch: worker.fetch,
           scheduled(controller, env, ctx) {
-            if (controller.cron === 'test-clock') ctx.waitUntil(runReminders(env, controller.scheduledTime));
-            else worker.scheduled(controller, env, ctx);
+            if (controller.cron !== 'test-clock') return worker.scheduled(controller, env, ctx);
+            const realNow = Date.now;
+            Date.now = () => controller.scheduledTime;
+            try { return worker.scheduled(controller, env, ctx); }
+            finally { Date.now = realNow; }
           }
         };
       `,
@@ -113,10 +150,11 @@ before(async () => {
     bundle: true, write: false, format: "esm", target: "es2022",
   });
   workerScript = compiled.outputFiles[0].text;
-  migration = await readFile(new URL("../migrations/0001_reminders.sql", import.meta.url), "utf8");
+  migrations = await Promise.all(["0001_reminders.sql", "0002_nightly_reminder.sql"].map(name =>
+    readFile(new URL(`../migrations/${name}`, import.meta.url), "utf8")));
   const generated = await keys("ECDSA", ["sign", "verify"]);
   vapid = { VAPID_PUBLIC_KEY: generated.publicKey, VAPID_PRIVATE_KEY: generated.privateKey };
-  recipientKey = (await keys("ECDH", ["deriveBits"])).publicKey;
+  recipientKey = await keys("ECDH", ["deriveBits"]);
   ({ instance: mf, database: db } = await fixture());
   worker = await mf.getWorker();
 });
@@ -145,15 +183,17 @@ test("CORS is exact and config returns only the public key", async () => {
   assert.equal((await request("/reminder", "PUT", device(address("denied")), { requestOrigin: null })).status, 403);
   assert.equal((await request("/reminder", "POST", {})).status, 405);
   assert.equal((await request("/missing")).status, 404);
-  for (const method of ["PUT", "DELETE"]) {
-    const res = await mf.dispatchFetch("https://worker.test/reminder", {
-      method: "OPTIONS",
-      headers: { Origin: origin, "Access-Control-Request-Method": method, "Access-Control-Request-Headers": "content-type" },
-    });
-    assert.equal(res.status, 204);
-    assert.equal(res.headers.get("access-control-allow-origin"), origin);
-    assert.equal(res.headers.get("access-control-allow-methods"), "PUT, DELETE");
-    assert.equal(res.headers.get("access-control-allow-headers"), "Content-Type");
+  for (const path of ["/reminder", nightlyPath]) {
+    for (const method of ["PUT", "DELETE"]) {
+      const res = await mf.dispatchFetch(`https://worker.test${path}`, {
+        method: "OPTIONS",
+        headers: { Origin: origin, "Access-Control-Request-Method": method, "Access-Control-Request-Headers": "content-type" },
+      });
+      assert.equal(res.status, 204);
+      assert.equal(res.headers.get("access-control-allow-origin"), origin);
+      assert.equal(res.headers.get("access-control-allow-methods"), "PUT, DELETE");
+      assert.equal(res.headers.get("access-control-allow-headers"), "Content-Type");
+    }
   }
 });
 
@@ -168,7 +208,7 @@ test("unconfigured registration fails closed, opt-out works, and mutation traffi
     const throttled = await request("/reminder", "PUT", record, { instance });
     assert.equal(throttled.status, 429);
     assert.equal(throttled.headers.get("retry-after"), "60");
-    await remove(record, { instance });
+    await removeNight(record, { instance });
   } finally {
     await instance.dispose();
   }
@@ -330,6 +370,118 @@ test("daily global attempt budget cannot be bypassed with new devices", async ()
   await tick();
   assert.equal(outbound.length, 0);
   await tick(nextDay);
+  assert.equal(outbound.length, 1);
+});
+
+test("upgrading preserves legacy generic consent and dedupe without enrolling devices in nightly", async () => {
+  const record = device(address("legacy"), "17:45", "UTC");
+  const { endpoint, keys } = record.subscription;
+  const digest = value => createHash("sha256").update(value).digest("base64");
+  const { instance, database } = await fixture({
+    seedLegacy: async database => {
+      await database.batch([
+        database.prepare("INSERT INTO reminders VALUES (?1, ?2, ?3, ?4, ?5, NULL, 1065, 'UTC', 'old')")
+          .bind(digest(record.token), endpoint, digest(endpoint), keys.p256dh, keys.auth),
+        database.prepare("INSERT INTO delivery_attempts VALUES (1, ?1, ?2, '2030-01-15', ?3)")
+          .bind(digest(record.token), digest(endpoint), +nightly),
+      ]);
+    },
+  });
+  try {
+    assert.deepEqual(await database.prepare("SELECT revision, nightly_revision FROM reminders").first(),
+      { revision: "old", nightly_revision: null });
+    const handler = await instance.getWorker();
+    await handler.scheduled({ scheduledTime: nightly, cron: "test-clock" });
+    assert.equal(outbound.length, 0);
+    await handler.scheduled({ scheduledTime: nextNight, cron: "test-clock" });
+    assert.equal(outbound.length, 1);
+    assert.deepEqual(decodePush(outbound[0].body, record), genericPayload);
+  } finally {
+    await instance.dispose();
+  }
+});
+
+test("nightly uses only explicit consent, the fixed Istanbul time, and the nightly push payload", async () => {
+  const record = device(address("nightly-only"), "01:25", "America/Los_Angeles");
+  const genericOnly = device(address("generic-morning"));
+  await save(genericOnly);
+  await tick(now);
+  assert.deepEqual(outbound.map(call => call.url), [genericOnly.subscription.endpoint]);
+  outbound = [];
+  await tick(nightly);
+  assert.equal(outbound.length, 0);
+
+  // Client timing is irrelevant to nightly scheduling. Only the server knows the schedule.
+  await save(record, undefined, nightlyPath);
+  await tick(new Date("2030-01-15T17:44:00Z"));
+  assert.equal(outbound.length, 0);
+  await Promise.all([tick(nightly), tick(nightly)]);
+  assert.equal(outbound.length, 1);
+  assert.equal(outbound[0].url, record.subscription.endpoint);
+  assert.deepEqual(decodePush(outbound[0].body, record), nightPayload);
+  await tick(new Date("2030-01-15T17:46:00Z"));
+  assert.equal(outbound.length, 1);
+  await tick(nextNight);
+  assert.equal(outbound.length, 2);
+  assert.deepEqual((await db.prepare("SELECT kind, local_day FROM delivery_attempts WHERE kind = 'nightly' ORDER BY id")
+    .all()).results, [{ kind: "nightly", local_day: "2030-01-15" }, { kind: "nightly", local_day: "2030-01-16" }]);
+});
+
+test("one subscription can enable both schedules and opt out of either independently", async () => {
+  const record = device(address("shared"), "20:45");
+  await Promise.all([save(record), saveNight(record)]);
+  assert.equal(await db.prepare("SELECT COUNT(*) AS count FROM reminders").first("count"), 1);
+  assert.equal((await request(nightlyPath, "PUT", { ...record, token: randomUUID() })).status, 409);
+
+  await tick(nightly);
+  assert.deepEqual(outbound.map(call => decodePush(call.body, record)), [nightPayload, genericPayload]);
+  await removeNight(record);
+  await removeNight(record);
+  await tick(nextNight);
+  assert.equal(outbound.length, 3);
+  assert.deepEqual(decodePush(outbound.at(-1).body, record), genericPayload);
+
+  await saveNight(record);
+  await remove(record);
+  await remove(record);
+  await tick(new Date("2030-01-17T17:45:00Z"));
+  assert.equal(outbound.length, 4);
+  assert.deepEqual(decodePush(outbound.at(-1).body, record), nightPayload);
+  await removeNight(record);
+  assert.equal(await db.prepare("SELECT COUNT(*) AS count FROM reminders").first("count"), 0);
+  await tick(new Date("2030-01-18T17:45:00Z"));
+  assert.equal(outbound.length, 4);
+});
+
+test("nightly dedupes retries, token replacement and endpoint rotation on the same local date", async () => {
+  const record = device(address("night-dedupe"));
+  await saveNight(record);
+  await tick(nightly);
+  await removeNight(record);
+  const otherToken = { ...record, token: randomUUID() };
+  await saveNight(otherToken);
+  await tick(nightly);
+  await removeNight(otherToken);
+  const newEndpoint = { ...record, subscription: { ...record.subscription, endpoint: address("rotated") } };
+  await saveNight(newEndpoint);
+  await tick(nightly);
+  assert.equal(outbound.length, 1);
+  await tick(new Date("2030-01-16T18:06:00Z"));
+  assert.equal(outbound.length, 1); // Outside the 20-minute catch-up window.
+  await tick(new Date("2030-01-17T18:00:00Z"));
+  assert.equal(outbound.length, 2);
+  assert.equal(outbound.at(-1).url, newEndpoint.subscription.endpoint);
+});
+
+test("an expired push endpoint is removed for both schedules", async () => {
+  const record = device(address("gone-for-both"), "20:45");
+  await save(record);
+  await saveNight(record);
+  provider = () => new Response(null, { status: 410 });
+  await tick(nightly);
+  assert.equal(outbound.length, 1);
+  assert.equal(await db.prepare("SELECT COUNT(*) AS count FROM reminders").first("count"), 0);
+  await tick(nextNight);
   assert.equal(outbound.length, 1);
 });
 

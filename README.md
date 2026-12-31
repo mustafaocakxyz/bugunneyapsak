@@ -1,14 +1,17 @@
 # Bugün Ne Yapsam?
 
-Çiçek Köyü'nde 11 ev, 38 fikir. Bir kapı seç, resimli notunu oku ve telefonu bir kenara bırak. Oyunda süre tutmak, puan toplamak ya da görev tamamlamak yok.
+Çiçek Köyü'nde 11 ev ve bir iyilik fanusu var. Bir kapı seç, resimli notunu oku ve telefonu bir kenara bırak. Fikirleri denemek ve günlük listeyi işaretlemek isteğe bağlıdır.
 
 ## Nasıl oynanır
 
 - **Peçeni tak** ve **Peçeni çıkar** ile karakterinin görünümünü değiştir. Seçimin bu cihazda hatırlanır.
-- **Köye gir** ile gezintiye başla. Yola dokunarak, sol alttaki çubuğu sürükleyerek veya yön tuşlarıyla yürü.
-- Bir eve ya da tabelasına dokun. Karakter kapıya yürüyünce not açılır. Kapıya kendin yaklaşırsan sağ altta evin adı belirir.
+- **Köye gir** ile gezintiye başla. Yola dokunarak, sağ alttaki çubuğu sürükleyerek veya yön tuşlarıyla yürü.
+- Bir eve ya da tabelasına dokun. Karakter kapıya yürüyünce not açılır. Kapıya kendin yaklaşırsan sol altta evin adı belirir.
 - **Başka bir fikir** ile aynı evdeki diğer önerilere göz at. **Köye dön** ile kaldığın kapıdan devam et.
 - Köydeki **Şaşırt beni** düğmesi doğrudan rastgele bir evden öneri getirir.
+- Meydandaki **İyilik fanusu**ndan günde bir kâğıt çek. Çıkan iyilik gün boyunca **Bugün** şeridinde kalır; yaptığında listede işaretleyebilirsin.
+- **Bugün** listesinde **Amenerrasûlü** ve **Mülk Suresi** okumalarını ayrı ayrı işaretle. Okuma ve iyilik işaretleri bu cihazda saklanır ve Türkiye saatiyle her gece yarısı yenilenir.
+- **YouTube İzle** evinde önerilen videoları bağlantılarından açabilirsin. Video izlemek için internet gerekir.
 
 Kapılar: Kitap Oku, Kur'an Oku, Tarif Dene, Yürüyüş Yap, Bir Sevdiğini Ara, Sure Ezberle, Hadis Oku, Spor Yap, Bulmaca Çöz, Boyama Yap, YouTube İzle.
 
@@ -20,7 +23,7 @@ Her önerinin kendine ait bir resmi var. `js/content.js` içinde her notun `text
 2. **Paylaş → Ana Ekrana Ekle** seçeneğine dokun. Gösteriliyorsa **Web Uygulaması Olarak Aç** seçeneği açık kalsın.
 3. Oyunu ana ekrandaki simgeden başlat. **Hatırlatmalar** menüsünde çevrimdışı oyunun hazır olup olmadığını görebilirsin.
 
-Bildirim hizmeti bağlıysa aynı menüde günlük hatırlatmayı açıp cihazının yerel saatine göre zamanı seçebilirsin. iPhone bildirimleri iOS 16.4 ve sonrasında ana ekrana eklenmiş uygulamada çalışır. Hatırlatmalar için internet gerekir; oyun çevrimdışı da açılır.
+Bildirim hizmeti bağlıysa aynı menüde günlük köy hatırlatmasını veya **20.45 (Türkiye saati)** akşam okuması hatırlatmasını açabilirsin. iPhone bildirimleri iOS 16.4 ve sonrasında ana ekrana eklenmiş uygulamada, kullanıcının izniyle çalışır. Hatırlatmalar için internet gerekir; oyun ve liste çevrimdışı da açılır.
 
 ## Yerelde açmak
 

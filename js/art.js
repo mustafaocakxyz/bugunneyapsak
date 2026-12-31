@@ -1,5 +1,5 @@
 import { activities } from "./content.js";
-import { width, height } from "./village.js";
+import { jar, width, height } from "./village.js";
 
 const images = new Map();
 const scale = 4;
@@ -11,11 +11,11 @@ export async function prepareArt() {
   const names = [
     "apple", "cherry", "pine", "lamp", "fence", "bush", "flowers", "cat",
     "niqab-front", "niqab-side", "hijab-front", "hijab-side", "back",
-    "houses/fountain", ...activities.map(h => `houses/${h.id}`),
+    "houses/fountain", ...activities.map(h => `houses/${h.id}`), "fanus",
   ];
   await Promise.all(names.map(async name => {
     const img = new Image();
-    img.src = `art/${name}.${name.startsWith("houses/") ? "png" : "webp"}`;
+    img.src = `art/${name}.${name === "fanus" ? "svg" : name.startsWith("houses/") ? "png" : "webp"}`;
     await img.decode();
     images.set(name, img);
   }));
@@ -103,7 +103,9 @@ function paintGarden(ctx) {
   }
   sprite(ctx, "apple", 21, 293, 34);
   sprite(ctx, "flowers", 26, 295, 10);
-  sprite(ctx, "cat", 40, 297, 14);
+  sprite(ctx, "cat", 62, 302, 14);
+  shadow(ctx, jar.x, jar.y, 37, 7);
+  sprite(ctx, "fanus", jar.x, jar.y + 2, 32);
   sprite(ctx, "cherry", 164, 286, 37);
   shadow(ctx, 141, 288, 44, 9);
   sprite(ctx, "houses/fountain", 141, 293, 37);

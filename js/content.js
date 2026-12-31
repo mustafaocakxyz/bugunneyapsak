@@ -88,9 +88,15 @@ export const activities = [
   {
     id: "youtube", name: "YouTube İzle", x: 139, y: 502, tint: "#a6ceeb",
     ideas: [
-      { image: "sehir", text: "Birlikte gitmek istediğin bir şehrin yürüyüş videosunu aç. Çayını alıp 15 dakikalık bir geziye çık." },
-      { image: "atolye", text: "Bugün küçük bir atölyeye konuk ol. YouTube’da bir el sanatçısının eseri üzerinde uğraşmasını izle." },
-      { image: "belgesel", text: "Merak ettiğin herhangi bir şey hakkında (ülke, hayvan, insan…) kısa bir belgesel seç. Öğrendiğin en şaşırtıcı şeyi akşam bana da anlat!" },
+      { title: "İstanbul’da Yürüyüş: Sultanahmet’ten Beyoğlu’na", image: "sehir", videoId: "D8teMraoXuk", text: "Birlikte gitmek istediğin bir şehrin yürüyüş videosunu aç. Çayını alıp 15 dakikalık bir geziye çık." },
+      { title: "Çömlek Yapımını Seyretmek Bile Ayrı Bir Keyif", image: "atolye", videoId: "sDgvzDSUBf8", text: "Bugün küçük bir atölyeye konuk ol. YouTube’da bir el sanatçısının eseri üzerinde uğraşmasını izle." },
+      { title: "Göbeklitepe", image: "belgesel", videoId: "QwYFR0dlEcU", text: "Merak ettiğin herhangi bir şey hakkında (ülke, hayvan, insan…) kısa bir belgesel seç. Öğrendiğin en şaşırtıcı şeyi akşam bana da anlat!" },
+      { title: "Askıda Ekmek", image: "video-askida-ekmek", videoId: "FE_4avYwQQk", text: "DiyanetTV’nin Ramazan dizisi Şefkat Medeniyeti’nde, bir ekmeği paylaşarak yaşatılan yardımlaşma geleneğini keşfet." },
+      { title: "Felak ve Nâs Sûresi – Mealli", image: "video-felak-nas", videoId: "Gvt691pykJU", text: "DiyanetTV’den Felak ve Nâs surelerinin tilavetini dinle, Türkçe meallerini de takip et." },
+      { title: "Barış Manço Sizlerle", image: "video-baris-manco", videoId: "jBX-UbiIEKc", text: "TRT Arşiv’de 1986’ya dön. Barış Manço’nun çocuklarla disketler ve bilgisayarlar üzerine yaptığı neşeli sohbete kulak ver." },
+      { title: "Karavanla Çeşme’de Sakin Bir Gün", image: "video-cesme-karavan", videoId: "EvR9GAKjA18", text: "Trail of Us’la Çeşme sahiline uğra; karavan mutfağında taze fasulye pişen sakin bir güne eşlik et." },
+      { title: "Evde 24 Saat: Günlük Rutinim", image: "video-gunluk-rutin", videoId: "pObrFwBWQh0", text: "Lina Çetinkaya’nın günlük vloguna uğra: evde yemek, parka kısa bir yürüyüş ve ailece voleybol." },
+      { title: "Küçük Prens – OKU", image: "video-kucuk-prens", videoId: "exsCC1_jHIw", text: "Çayını al; Barış Özcan’dan Küçük Prens ile tilkinin dostluğunu anlatan bir bölüm dinle." },
     ],
   },
 ];

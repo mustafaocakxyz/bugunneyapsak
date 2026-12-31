@@ -59,12 +59,14 @@ self.addEventListener("fetch", event => {
 self.addEventListener("push", event => {
   let message;
   try { message = event.data?.json(); } catch { /* Use the default reminder. */ }
+  const nightly = message?.kind === "nightly";
   event.waitUntil(self.registration.showNotification(
     typeof message?.title === "string" ? message.title : "Bugün Ne Yapsam?",
     {
       body: typeof message?.body === "string" ? message.body : "Çiçek Köyü’nde bugün sana güzel bir fikir var. 🌸",
       icon,
-      tag: "cicek-koyu-daily",
+      tag: nightly ? "cicek-koyu-nightly" : "cicek-koyu-daily",
+      data: { nightly },
     }
   ));
 });
@@ -74,6 +76,11 @@ self.addEventListener("notificationclick", event => {
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const game = windows.find(client => [scope, home].includes(client.url.split(/[?#]/, 1)[0]));
-    return game ? game.focus() : self.clients.openWindow(scope);
+    const nightly = event.notification.data?.nightly === true;
+    if (game) {
+      if (nightly) game.postMessage("open-night-checklist");
+      return game.focus();
+    }
+    return self.clients.openWindow(nightly ? new URL("?gece=1", scope).href : scope);
   })());
 });

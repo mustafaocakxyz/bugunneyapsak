@@ -1,6 +1,7 @@
 import { activities, nextIndex } from "./content.js";
 import { prepareArt, drawWorld } from "./art.js";
-import { width, height, start, door, distance, blocked, clamp, houseAt, route } from "./village.js";
+import { width, height, start, door, distance, blocked, clamp, houseAt, jarAt, jar, route } from "./village.js";
+import { dailyList } from "./daily-ui.js";
 
 const byId = id => document.getElementById(id);
 const canvas = byId("view");
@@ -13,6 +14,8 @@ const player = { ...start, dir: "down", step: 0 };
 const keys = new Set();
 const stick = { x: 0, y: 0 };
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const places = [...activities, jar];
+const daily = dailyList({ visitJar: () => visit(jar) });
 // Start each house at a random idea, then cycle through all of them.
 const upcoming = new Map(activities.map(h => [h, nextIndex(h.ideas.length)]));
 const saveKey = "bugun-ne-yapsak";
@@ -81,6 +84,14 @@ function requestImage(house) {
   return image;
 }
 
+function updateVideoLink({ videoId, title } = {}) {
+  const link = byId("videoLink");
+  if (videoId) link.href = `https://www.youtube.com/watch?v=${videoId}`;
+  else link.removeAttribute("href");
+  byId("videoLabel").textContent = videoId ? `Örnek: ${title} - İzle` : "";
+  link.hidden = !videoId;
+}
+
 async function showIdea() {
   const house = current;
   const index = upcoming.get(house);
@@ -113,9 +124,11 @@ async function showIdea() {
   image.id = "ideaImage";
   byId("ideaImage").replaceWith(image);
   byId("ideaHeart").toggleAttribute("hidden", !image.hidden);
-  byId("recipe").hidden = !idea.title;
-  byId("recipe").textContent = idea.title || "";
+  const heading = idea.videoId ? "" : idea.title;
+  byId("recipe").hidden = !heading;
+  byId("recipe").textContent = heading || "";
   byId("suggestion").textContent = idea.text;
+  updateVideoLink(idea);
   another.textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
   another.removeAttribute("aria-disabled");
   room.removeAttribute("aria-busy");
@@ -134,6 +147,7 @@ function openRoom(house) {
   byId("ideaHeart").removeAttribute("hidden");
   byId("recipe").hidden = true;
   byId("suggestion").textContent = "";
+  updateVideoLink();
   another.textContent = "Hazırlanıyor…";
   room.style.setProperty("--tint", house.tint);
   room.showModal();
@@ -150,23 +164,40 @@ function surprise() {
   repaint();
 }
 
+function arriveAt(place) {
+  if (place === jar) {
+    stop();
+    nearby = jar;
+    daily.open(true);
+    chime([523, 784, 1047]);
+  } else {
+    openRoom(place);
+  }
+}
+
 function visit(house) {
   if (nearby === house || motion.matches) {
     Object.assign(player, door(house), { dir: "down" });
     camera = cameraFor(player.y);
-    openRoom(house);
+    arriveAt(house);
     repaint();
     return;
   }
-  path = route(player, door(house));
+  const steps = route(player, door(house));
+  if (!steps.length) return;
+  path = steps;
   destination = house;
-  prefetchedImage = requestImage(house); // Warm the cache during the walk.
+  if (house !== jar) prefetchedImage = requestImage(house); // Warm the cache during the walk.
   repaint();
 }
 
-const signs = activities.map(house => {
+const signs = places.map(house => {
   const sign = document.createElement("button");
-  sign.textContent = house.name;
+  sign.textContent = house === jar ? "İyilik fanusu" : house.name;
+  if (house === jar) {
+    sign.id = "jarSign";
+    sign.setAttribute("aria-label", house.name);
+  }
   sign.style.left = `${100 * house.x / width}%`;
   sign.addEventListener("click", () => visit(house));
   sign.addEventListener("focus", () => {
@@ -194,7 +225,8 @@ function fit() {
   canvas.height = Math.round(canvas.clientHeight * ratio);
   zoom = canvas.clientWidth / width;
   signs.forEach((sign, i) => {
-    sign.style.top = `${(activities[i].y - 46) * zoom}px`;
+    const place = places[i];
+    sign.style.top = `${(place.y - (place === jar ? 30 : 46)) * zoom}px`;
   });
   camera = cameraFor(player.y);
   repaint();
@@ -204,7 +236,7 @@ function draw() {
   if (!artReady || village.hidden) return;
   drawWorld(canvas, camera, player, look, path.at(-1));
   byId("signs").style.transform = `translateY(${-camera * zoom}px)`;
-  activities.forEach((house, i) => {
+  places.forEach((house, i) => {
     const sign = signs[i];
     const selected = house === (destination || nearby);
     if (selected !== sign.hasAttribute("aria-current")) {
@@ -214,7 +246,8 @@ function draw() {
   });
   enter.hidden = !nearby || !!destination;
   byId("surprise").hidden = !enter.hidden;
-  if (!enter.hidden && enter.textContent !== nearby.name) enter.textContent = nearby.name;
+  const label = nearby === jar ? "İyilik fanusu" : nearby?.name;
+  if (!enter.hidden && enter.textContent !== label) enter.textContent = label;
 }
 
 function walk(dt) {
@@ -237,10 +270,10 @@ function walk(dt) {
     if (!motion.matches) player.step += dt * 12;
   } else player.step = 0;
   if (target && len <= stride) path.shift();
-  nearby = activities.find(h => distance(door(h), player) < 27);
+  nearby = places.find(h => distance(door(h), player) < 27);
   if (!path.length && destination) {
     player.dir = "down";
-    openRoom(destination);
+    arriveAt(destination);
   }
 }
 
@@ -249,7 +282,7 @@ function tick(now) {
   if (village.hidden || !artReady) return;
   const dt = Math.min(.05, (now - lastFrame) / 1000);
   lastFrame = now;
-  if (!room.open) walk(dt);
+  if (!room.open && !daily.dialog.open && !byId("appInfo").open) walk(dt);
   const delta = cameraFor(player.y) - camera;
   camera += Math.abs(delta) < .1 || motion.matches ? delta : delta * Math.min(1, dt * 7);
   draw();
@@ -269,6 +302,7 @@ function startPlay() {
   byId("title").hidden = true;
   byId("homeBtn").hidden = false;
   village.hidden = false;
+  daily.refresh();
   fit();
 }
 
@@ -315,6 +349,7 @@ canvas.onpointerdown = e => {
   const rect = canvas.getBoundingClientRect();
   const x = (e.clientX - rect.left) * width / rect.width;
   const y = (e.clientY - rect.top) * width / rect.width + camera;
+  if (jarAt({ x, y })) return visit(jar);
   const house = houseAt({ x, y });
   if (house) return visit(house);
   destination = null;
@@ -322,9 +357,9 @@ canvas.onpointerdown = e => {
   repaint();
 };
 window.addEventListener("keydown", e => {
-  if (village.hidden || room.open) return;
+  if (village.hidden || room.open || daily.dialog.open || byId("appInfo").open) return;
   const key = e.key.toLowerCase();
-  if (key === "enter" && nearby && !e.target.closest("button")) openRoom(nearby);
+  if (key === "enter" && nearby && !e.target.closest("button")) arriveAt(nearby);
   if (!["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) return;
   e.preventDefault();
   keys.add(key);
@@ -338,6 +373,18 @@ byId("startBtn").onclick = () => {
   startPlay();
   chime([523, 659, 784]);
 };
+function openDailyList() {
+  if (room.open) room.close();
+  if (byId("appInfo").open) byId("appInfo").close();
+  stop();
+  if (village.hidden) startPlay();
+  daily.open();
+  repaint();
+}
+byId("todayButton").onclick = openDailyList;
+navigator.serviceWorker?.addEventListener("message", event => {
+  if (event.source === navigator.serviceWorker.controller && event.data === "open-night-checklist") openDailyList();
+});
 byId("homeBtn").onclick = () => {
   stop();
   village.hidden = true;
@@ -356,7 +403,7 @@ byId("muteBtn").onclick = () => {
   chime([659]);
 };
 byId("surprise").onclick = surprise;
-enter.onclick = () => { if (nearby) openRoom(nearby); };
+enter.onclick = () => { if (nearby) arriveAt(nearby); };
 another.onclick = () => { if (!room.hasAttribute("aria-busy")) showIdea(); };
 byId("close").onclick = byId("back").onclick = () => room.close();
 room.onclose = repaint;
@@ -368,6 +415,12 @@ for (let i = 0; i < 16; i++) {
   byId("petals").append(petal);
 }
 updateControls();
+if (new URLSearchParams(location.search).has("gece")) {
+  const url = new URL(location.href);
+  url.searchParams.delete("gece");
+  history.replaceState(null, "", url);
+  openDailyList();
+}
 prepareArt().then(() => {
   artReady = true;
   repaint();

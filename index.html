@@ -78,12 +78,18 @@
         <canvas id="view" aria-label="Yürümek için yola, bir fikir almak için eve dokun."></canvas>
         <nav aria-label="Evler" id="signs"></nav>
       </div>
+      <button id="todayButton" type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#heart"/></svg>
+        <strong>Bugün</strong>
+        <span id="todayPreview">Fanustan bir kâğıt çek</span>
+        <span id="todayCount">0/2</span>
+      </button>
       <div id="controls">
-        <div id="joy" aria-hidden="true"><div id="knob"></div></div>
         <div class="choices">
           <button id="enterBtn" class="primary" hidden></button>
           <button id="surprise"><svg><use href="#dice"/></svg>Şaşırt beni</button>
         </div>
+        <div id="joy" aria-hidden="true"><div id="knob"></div></div>
       </div>
     </section>
     <div id="petals" aria-hidden="true"></div>
@@ -102,9 +108,35 @@
           <h3 id="recipe" hidden></h3>
           <p id="suggestion"></p>
         </div>
-        <button class="primary" id="back"><svg><use href="#home"/></svg>Köye dön</button>
+        <div class="room-actions">
+          <a id="videoLink" class="button-link" target="_blank" rel="noopener noreferrer" hidden>
+            <span id="videoLabel"></span><span class="sr-only"> (YouTube, yeni sekme)</span>
+          </a>
+          <button class="primary" id="back"><svg><use href="#home"/></svg>Köye dön</button>
+        </div>
         <button id="another">Başka bir fikir</button>
       </article>
+    </dialog>
+    <dialog id="todayDialog" aria-labelledby="todayTitle">
+      <button type="button" class="small" id="todayClose" aria-label="Kapat">×</button>
+      <h2 id="todayTitle">Bugünün listesi</h2>
+      <section id="nightChecklist" aria-labelledby="nightTitle">
+        <h3 id="nightTitle">Bu akşam · 20.45 (Türkiye saati)</h3>
+        <div id="recitationList" class="daily-checklist"></div>
+        <button type="button" id="nightSettings">Hatırlatma ayarları</button>
+      </section>
+      <section id="deedChecklist" aria-labelledby="deedTitle">
+        <h3 id="deedTitle">Günlük salih amel</h3>
+        <div id="deedPicker">
+          <div class="paper-jar" aria-hidden="true"><img src="art/fanus.svg" alt=""></div>
+          <p>Her gün fanustan bir iyilik çekebilirsin.</p>
+        </div>
+        <button id="drawDeed" class="primary" type="button">Bir kâğıt çek</button>
+        <div id="deedResult" class="daily-checklist" hidden>
+          <label><input id="deedDone" type="checkbox"><span id="deedText"></span></label>
+        </div>
+        <p id="dailyAnnouncement" class="sr-only" role="status"></p>
+      </section>
     </dialog>
     <dialog id="appInfo" aria-labelledby="appInfoTitle">
       <button type="button" class="small" id="appInfoClose" aria-label="Kapat">×</button>
@@ -119,8 +151,15 @@
           <label for="reminderTime">Hatırlatma saati</label>
           <input id="reminderTime" type="time" value="17:00" required>
           <button type="submit" class="primary" id="reminderSave">Hatırlatmayı aç</button>
-          <button type="button" id="reminderOff" hidden>Hatırlatmayı kapat</button>
         </form>
+        <button type="button" id="reminderOff" hidden>Hatırlatmayı kapat</button>
+      </section>
+      <section id="nightlySettings" aria-labelledby="nightlyTitle">
+        <h3 id="nightlyTitle">Gece hatırlatması</h3>
+        <p>Her gün Türkiye saatiyle 20:45’te Amenerrasûlü ve Mülk Suresi’ni okumak için bir bildirim.</p>
+        <p id="nightlyStatus" role="status">Hatırlatmayı açmak için oyunu ana ekranındaki simgeden başlat.</p>
+        <button type="button" class="primary" id="nightlySave" hidden>Gece hatırlatmasını aç</button>
+        <button type="button" id="nightlyOff" hidden>Gece hatırlatmasını kapat</button>
       </section>
     </dialog>
   </main>

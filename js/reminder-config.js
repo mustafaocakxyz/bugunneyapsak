@@ -1,2 +1,2 @@
-// Set to the deployed reminder Worker's HTTPS URL to enable Web Push.
-export const reminderApi = "";
+// Only the public Worker URL belongs here; VAPID secrets stay on Cloudflare.
+export const reminderApi = "https://bugun-ne-yapsam-notifications.bugun-ne-yapsam.workers.dev";

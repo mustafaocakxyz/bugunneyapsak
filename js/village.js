@@ -3,6 +3,7 @@ import { activities } from "./content.js";
 export const width = 180;
 export const height = 570;
 export const start = { x: 90, y: 294 };
+export const jar = { x: 39, y: 287, name: "Salih Ameller Fanusu" };
 export const door = house => ({ x: house.x, y: house.y + 12 });
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -11,8 +12,13 @@ export function houseAt({ x, y }) {
   return activities.find(h => Math.abs(x - h.x) < 24 && y >= h.y - 52 && y <= h.y + 5);
 }
 
+export function jarAt({ x, y }) {
+  return Math.abs(x - jar.x) < 19 && y >= jar.y - 27 && y <= jar.y + 4;
+}
+
 export function blocked({ x, y }) {
   return x < 10 || x > width - 10 || y < 50 || y > height - 24 ||
+    (Math.abs(x - jar.x) < 16 && y > jar.y - 18 && y < jar.y + 3) ||
     (x > 122 && x < 160 && y > 266 && y < 294) ||
     activities.some(h => Math.abs(x - h.x) < 23 && y > h.y - 37 && y < h.y + 4);
 }
