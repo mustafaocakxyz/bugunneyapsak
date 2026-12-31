@@ -329,8 +329,10 @@ h1 .heart:last-child { transform: rotate(10deg); }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
 }
 #joy {
+  flex: none;
   width: 86px;
   height: 86px;
   border-radius: 50%;

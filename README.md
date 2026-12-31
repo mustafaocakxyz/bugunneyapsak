@@ -5,8 +5,8 @@
 ## Nasıl oynanır
 
 - **Peçeni tak** ve **Peçeni çıkar** ile karakterinin görünümünü değiştir. Seçimin bu cihazda hatırlanır.
-- **Köye gir** ile gezintiye başla. Yola dokunarak, sol alttaki çubuğu sürükleyerek veya yön tuşlarıyla yürü.
-- Bir eve ya da tabelasına dokun. Karakter kapıya yürüyünce not açılır. Kapıya kendin yaklaşırsan sağ altta evin adı belirir.
+- **Köye gir** ile gezintiye başla. Yola dokunarak, sağ alttaki çubuğu sürükleyerek veya yön tuşlarıyla yürü.
+- Bir eve ya da tabelasına dokun. Karakter kapıya yürüyünce not açılır. Kapıya kendin yaklaşırsan sol altta evin adı belirir.
 - **Başka bir fikir** ile aynı evdeki diğer önerilere göz at. **Köye dön** ile kaldığın kapıdan devam et.
 - Köydeki **Şaşırt beni** düğmesi doğrudan rastgele bir evden öneri getirir.
 - Meydandaki **İyilik fanusu**ndan günde bir kâğıt çek. Çıkan iyilik gün boyunca **Bugün** şeridinde kalır; yaptığında listede işaretleyebilirsin.
