@@ -62,4 +62,19 @@ test("a push shows a reminder, and opening it focuses the game or launches its h
   await pending;
   assert.ok(focused);
   assert.deepEqual(opened, [scope]);
+
+  handlers.push({ waitUntil, data: { json: () => ({ kind: "nightly", title: "Bu akşam", body: "Amenerrasûlü ve Mülk Suresi" }) } });
+  await pending;
+  assert.equal(notification.tag, "cicek-koyu-nightly");
+  assert.ok(notification.data.nightly);
+  const nightClick = { waitUntil, notification: { close() {}, data: notification.data } };
+  let message;
+  windows = [{ url: scope, focus: async () => {}, postMessage: value => { message = value; } }];
+  handlers.notificationclick(nightClick);
+  await pending;
+  assert.equal(message, "open-night-checklist");
+  windows = [];
+  handlers.notificationclick(nightClick);
+  await pending;
+  assert.equal(opened.at(-1), scope + "?gece=1");
 });

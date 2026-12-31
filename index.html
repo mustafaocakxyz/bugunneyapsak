@@ -78,6 +78,12 @@
         <canvas id="view" aria-label="Yürümek için yola, bir fikir almak için eve dokun."></canvas>
         <nav aria-label="Evler" id="signs"></nav>
       </div>
+      <button id="todayButton" type="button" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#heart"/></svg>
+        <strong>Bugün</strong>
+        <span id="todayPreview">Fanustan bir kâğıt çek</span>
+        <span id="todayCount">0/2</span>
+      </button>
       <div id="controls">
         <div id="joy" aria-hidden="true"><div id="knob"></div></div>
         <div class="choices">
@@ -105,6 +111,27 @@
         <button class="primary" id="back"><svg><use href="#home"/></svg>Köye dön</button>
         <button id="another">Başka bir fikir</button>
       </article>
+    </dialog>
+    <dialog id="todayDialog" aria-labelledby="todayTitle">
+      <button type="button" class="small" id="todayClose" aria-label="Kapat">×</button>
+      <h2 id="todayTitle">Bugünün listesi</h2>
+      <section id="nightChecklist" aria-labelledby="nightTitle">
+        <h3 id="nightTitle">Bu akşam · 20.45 (Türkiye saati)</h3>
+        <div id="recitationList" class="daily-checklist"></div>
+        <button type="button" id="nightSettings">Hatırlatma ayarları</button>
+      </section>
+      <section id="deedChecklist" aria-labelledby="deedTitle">
+        <h3 id="deedTitle">Günlük salih amel</h3>
+        <div id="deedPicker">
+          <div class="paper-jar" aria-hidden="true"><img src="art/fanus.svg" alt=""></div>
+          <p>Her gün fanustan bir iyilik çekebilirsin.</p>
+        </div>
+        <button id="drawDeed" class="primary" type="button">Bir kâğıt çek</button>
+        <div id="deedResult" class="daily-checklist" hidden>
+          <label><input id="deedDone" type="checkbox"><span id="deedText"></span></label>
+        </div>
+        <p id="dailyAnnouncement" class="sr-only" role="status"></p>
+      </section>
     </dialog>
     <dialog id="appInfo" aria-labelledby="appInfoTitle">
       <button type="button" class="small" id="appInfoClose" aria-label="Kapat">×</button>
