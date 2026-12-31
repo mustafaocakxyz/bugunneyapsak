@@ -84,10 +84,11 @@ function requestImage(house) {
   return image;
 }
 
-function updateVideoLink(videoId) {
+function updateVideoLink({ videoId, title } = {}) {
   const link = byId("videoLink");
   if (videoId) link.href = `https://www.youtube.com/watch?v=${videoId}`;
   else link.removeAttribute("href");
+  byId("videoLabel").textContent = videoId ? `Örnek: ${title} - İzle` : "";
   link.hidden = !videoId;
 }
 
@@ -123,10 +124,11 @@ async function showIdea() {
   image.id = "ideaImage";
   byId("ideaImage").replaceWith(image);
   byId("ideaHeart").toggleAttribute("hidden", !image.hidden);
-  byId("recipe").hidden = !idea.title;
-  byId("recipe").textContent = idea.title || "";
+  const heading = idea.videoId ? "" : idea.title;
+  byId("recipe").hidden = !heading;
+  byId("recipe").textContent = heading || "";
   byId("suggestion").textContent = idea.text;
-  updateVideoLink(idea.videoId);
+  updateVideoLink(idea);
   another.textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
   another.removeAttribute("aria-disabled");
   room.removeAttribute("aria-busy");
