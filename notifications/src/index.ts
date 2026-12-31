@@ -1,4 +1,4 @@
-import { runReminders } from "./delivery";
+import { runReminders, type ReminderKind } from "./delivery";
 import {
   getVapid, hash, hashToken, isObject, parseMinute, parseSubscription, parseTimezone, type Env,
 } from "./subscription";
@@ -39,44 +39,68 @@ async function readJson(request: Request) {
   throw new RequestError(400, "A JSON object is required.");
 }
 
-async function mutate(request: Request, env: Env) {
+async function mutate(request: Request, env: Env, kind: ReminderKind) {
   const body = await readJson(request);
   const tokenHash = await hashToken(body.token);
   if (!tokenHash) throw new RequestError(400, "A browser-generated UUIDv4 token is required.");
 
   if (request.method === "DELETE") {
-    await env.DB.prepare("DELETE FROM reminders WHERE token_hash = ?1").bind(tokenHash).run();
+    // Both statements run in one transaction. Keep the shared subscription
+    // only if the other schedule is still enabled.
+    await env.DB.batch((kind === "generic" ? [
+      "DELETE FROM reminders WHERE token_hash = ?1 AND nightly_revision IS NULL",
+      "UPDATE reminders SET revision = NULL, reminder_minute = NULL, timezone = NULL WHERE token_hash = ?1",
+    ] : [
+      "DELETE FROM reminders WHERE token_hash = ?1 AND revision IS NULL",
+      "UPDATE reminders SET nightly_revision = NULL WHERE token_hash = ?1",
+    ]).map(sql => env.DB.prepare(sql).bind(tokenHash)));
     return;
   }
   if (!getVapid(env)) throw new RequestError(503, "Notifications are not configured.");
 
-  const minute = parseMinute(body.time);
-  if (minute === null) throw new RequestError(400, "Time must be HH:MM.");
-  const timezone = parseTimezone(body.timezone);
-  if (!timezone) throw new RequestError(400, "An IANA time zone is required.");
+  let minute: number | null = null;
+  let timezone: string | null = null;
+  if (kind === "generic") {
+    minute = parseMinute(body.time);
+    if (minute === null) throw new RequestError(400, "Time must be HH:MM.");
+    timezone = parseTimezone(body.timezone);
+    if (!timezone) throw new RequestError(400, "An IANA time zone is required.");
+  }
   const now = Date.now();
   const subscription = await parseSubscription(body.subscription, now);
   if (!subscription) throw new RequestError(400, "An unexpired, supported browser push subscription is required.");
 
   // Enforce endpoint ownership and capacity within the same atomic statement
   // as the insert/update, so concurrent registrations cannot overbook storage.
+  // Only bump the other schedule's revision if the push credentials changed.
+  const credentialsChanged = `reminders.endpoint <> excluded.endpoint
+    OR reminders.p256dh <> excluded.p256dh OR reminders.auth <> excluded.auth
+    OR reminders.expires_at IS NOT excluded.expires_at`;
   const saved = await env.DB.prepare(`
     INSERT INTO reminders
-      (token_hash, endpoint, endpoint_hash, p256dh, auth, expires_at, reminder_minute, timezone, revision)
-    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9
+      (token_hash, endpoint, endpoint_hash, p256dh, auth, expires_at,
+       reminder_minute, timezone, revision, nightly_revision)
+    SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8,
+      CASE WHEN ?9 = 'generic' THEN ?10 END, CASE WHEN ?9 = 'nightly' THEN ?10 END
     WHERE NOT EXISTS (SELECT 1 FROM reminders WHERE endpoint = ?2 AND token_hash <> ?1)
       AND (
         EXISTS (SELECT 1 FROM reminders WHERE token_hash = ?1)
-        OR (SELECT COUNT(*) FROM reminders) < ?10
+        OR (SELECT COUNT(*) FROM reminders) < ?11
       )
     ON CONFLICT(token_hash) DO UPDATE SET
       endpoint = excluded.endpoint, endpoint_hash = excluded.endpoint_hash,
       p256dh = excluded.p256dh, auth = excluded.auth, expires_at = excluded.expires_at,
-      reminder_minute = excluded.reminder_minute, timezone = excluded.timezone,
-      revision = excluded.revision
+      reminder_minute = COALESCE(excluded.reminder_minute, reminders.reminder_minute),
+      timezone = COALESCE(excluded.timezone, reminders.timezone),
+      revision = COALESCE(excluded.revision, CASE
+        WHEN reminders.revision IS NOT NULL AND (${credentialsChanged}) THEN ?10
+        ELSE reminders.revision END),
+      nightly_revision = COALESCE(excluded.nightly_revision, CASE
+        WHEN reminders.nightly_revision IS NOT NULL AND (${credentialsChanged}) THEN ?10
+        ELSE reminders.nightly_revision END)
     RETURNING 1 AS saved
   `).bind(tokenHash, subscription.endpoint, await hash(subscription.endpoint), subscription.keys.p256dh,
-    subscription.keys.auth, subscription.expirationTime, minute, timezone, crypto.randomUUID(), MAX_DEVICES)
+    subscription.keys.auth, subscription.expirationTime, minute, timezone, kind, crypto.randomUUID(), MAX_DEVICES)
     .first<number>("saved");
   if (saved) return;
 
@@ -106,7 +130,8 @@ export default {
       const vapid = getVapid(env);
       return vapid ? respond(200, { publicKey: vapid.publicKey }) : error(503, "Notifications are not configured.");
     }
-    if (path !== "/reminder") return error(404, "Not found.");
+    const kind = path === "/reminder" ? "generic" : path === "/nightly-reminder" ? "nightly" : null;
+    if (!kind) return error(404, "Not found.");
     if (!allowed) return error(403, "Origin not allowed.");
 
     if (request.method === "OPTIONS") {
@@ -127,7 +152,7 @@ export default {
         headers.set("Retry-After", "60");
         return error(429, "Too many reminder requests. Try again shortly.");
       }
-      await mutate(request, env);
+      await mutate(request, env, kind);
       return respond(204);
     } catch (issue) {
       if (issue instanceof RequestError) return error(issue.status, issue.message);

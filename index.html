@@ -146,8 +146,15 @@
           <label for="reminderTime">Hatırlatma saati</label>
           <input id="reminderTime" type="time" value="17:00" required>
           <button type="submit" class="primary" id="reminderSave">Hatırlatmayı aç</button>
-          <button type="button" id="reminderOff" hidden>Hatırlatmayı kapat</button>
         </form>
+        <button type="button" id="reminderOff" hidden>Hatırlatmayı kapat</button>
+      </section>
+      <section id="nightlySettings" aria-labelledby="nightlyTitle">
+        <h3 id="nightlyTitle">Gece hatırlatması</h3>
+        <p>Her gün Türkiye saatiyle 20:45’te Amenerrasûlü ve Mülk Suresi’ni okumak için bir bildirim.</p>
+        <p id="nightlyStatus" role="status">Hatırlatmayı açmak için oyunu ana ekranındaki simgeden başlat.</p>
+        <button type="button" class="primary" id="nightlySave" hidden>Gece hatırlatmasını aç</button>
+        <button type="button" id="nightlyOff" hidden>Gece hatırlatmasını kapat</button>
       </section>
     </dialog>
   </main>

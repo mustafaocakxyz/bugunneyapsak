@@ -6,7 +6,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test checks/worker.mjs",
+    "test": "node --test checks/settings.mjs checks/worker.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "wrangler dev"
   },
