@@ -27,6 +27,20 @@ test("every suggestion has a distinct illustration and every house has a tappabl
   }
 });
 
+test("YouTube picks have unique video IDs and titles; other cottages keep their existing cards", () => {
+  const youtube = activities.find(house => house.id === "youtube");
+  const videos = youtube.ideas.filter(idea => idea.videoId);
+  assert.ok(videos.length > 3);
+  assert.equal(new Set(videos.map(idea => idea.videoId)).size, videos.length);
+  for (const { title, videoId } of videos) {
+    assert.ok(title?.trim());
+    assert.match(videoId, /^[A-Za-z0-9_-]{11}$/);
+  }
+  for (const house of activities.filter(house => house !== youtube)) {
+    assert.ok(house.ideas.every(idea => !idea.videoId), house.name);
+  }
+});
+
 test("walking from the square or any door can reach every other door", () => {
   const doors = activities.map(door);
   for (const from of [start, ...doors]) {
