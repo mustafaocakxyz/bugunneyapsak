@@ -6,7 +6,7 @@ A standalone Cloudflare Worker and D1 database for Bugün Ne Yapsam. A device ca
 
 Run these commands from `notifications/` with Node.js 22.19 or newer. Keep the Cloudflare account on **Workers Free**; this setup needs one Worker, one D1 database and one Cron Trigger.
 
-For an existing deployment, reuse its database ID and VAPID keys. Apply pending migrations before deploying the Worker, then publish the updated PWA. Migration `0002_nightly_reminder.sql` preserves existing generic subscriptions and delivery deduplication; it does not opt anyone into the nightly reminder.
+The checked-in configuration targets the existing production database. Reuse its database ID and VAPID keys when updating it. Apply pending migrations before deploying the Worker, then publish the updated PWA. Migration `0002_nightly_reminder.sql` preserves existing generic subscriptions and delivery deduplication; it does not opt anyone into the nightly reminder.
 
 1. Authenticate and create the permanent database (`d1 create` is only needed once):
 
@@ -17,17 +17,19 @@ For an existing deployment, reuse its database ID and VAPID keys. Apply pending 
    npx wrangler d1 create bugun-ne-yapsam-notifications
    ```
 
-2. Replace the all-zero `database_id` in `wrangler.jsonc` with the returned ID. Keep the binding named `DB`. Wrangler manages the cron on deployment; no external scheduler is needed.
+2. For a new environment, set `database_id` in `wrangler.jsonc` to that environment's database ID. Keep the binding named `DB`. Wrangler manages the cron on deployment; no external scheduler is needed.
 
    ```sh
    npx wrangler d1 migrations apply DB --remote
    ```
 
-3. Generate one VAPID key pair and deploy it alongside the Worker. Keep the same pair on subsequent deploys; changing it requires browsers to subscribe again. The command keeps key values off the terminal and saves them to a private, ignored file. Store a secure backup before deleting that file.
+3. For the first deployment only, generate one VAPID key pair and deploy it alongside the Worker. Keep the same pair on subsequent deploys; changing it requires browsers to subscribe again. The command saves the keys in a private file outside the web root without printing them. Store a secure backup before deleting that file.
 
    ```sh
+   key_dir="$HOME/.config/bugun-ne-yapsam-notifications"
    (
      umask 077
+     mkdir -p "$key_dir"
      set -C
      npx --yes --package=web-push@4.0.0 web-push generate-vapid-keys --json |
        node --input-type=module -e '
@@ -38,9 +40,9 @@ For an existing deployment, reuse its database ID and VAPID keys. Apply pending 
            VAPID_PUBLIC_KEY: publicKey,
            VAPID_PRIVATE_KEY: privateKey
          }));
-       ' > vapid.production.json
+       ' > "$key_dir/vapid.production.json"
    )
-   npx wrangler deploy --secrets-file vapid.production.json
+   npx wrangler deploy --secrets-file "$key_dir/vapid.production.json"
    ```
 
    Cloudflare stores these as Worker secrets. Never commit the private key or upload it to GitHub Pages. `VAPID_SUBJECT` defaults to the public site URL and can be changed to a real contact `mailto:` URL or public HTTPS URL in `wrangler.jsonc`. For subsequent deploys without a key change, use `npx wrangler deploy`; Wrangler preserves the existing secrets.
@@ -74,4 +76,4 @@ npx wrangler d1 migrations apply DB --local
 npx wrangler deploy --dry-run --outdir .wrangler/dry-run
 ```
 
-Worker tests run both migrations in local `workerd` and D1, then capture and check outbound pushes using throwaway keys. Settings tests exercise consent and opt-out with browser API fixtures. Neither contacts a live push provider. For manual HTTP development, use separate test VAPID keys in the ignored `.dev.vars` file (`VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`), along with an optional `ALLOWED_ORIGIN=http://localhost:8000` override, and run `npm run dev`. Keep the all-zero database ID for local-only development.
+Worker tests run both migrations in local `workerd` and D1, then capture and check outbound pushes using throwaway keys. Settings tests exercise consent and opt-out with browser API fixtures. Neither contacts a live push provider. For manual HTTP development, use separate test VAPID keys in the ignored `.dev.vars` file (`VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`), along with an optional `ALLOWED_ORIGIN=http://localhost:8000` override, and run `npm run dev`. Local development uses a simulated database unless you explicitly select remote access.
