@@ -84,6 +84,13 @@ function requestImage(house) {
   return image;
 }
 
+function updateVideoLink(videoId) {
+  const link = byId("videoLink");
+  if (videoId) link.href = `https://www.youtube.com/watch?v=${videoId}`;
+  else link.removeAttribute("href");
+  link.hidden = !videoId;
+}
+
 async function showIdea() {
   const house = current;
   const index = upcoming.get(house);
@@ -119,6 +126,7 @@ async function showIdea() {
   byId("recipe").hidden = !idea.title;
   byId("recipe").textContent = idea.title || "";
   byId("suggestion").textContent = idea.text;
+  updateVideoLink(idea.videoId);
   another.textContent = house.id === "tarif" ? "Başka bir tarif" : "Başka bir fikir";
   another.removeAttribute("aria-disabled");
   room.removeAttribute("aria-busy");
@@ -137,6 +145,7 @@ function openRoom(house) {
   byId("ideaHeart").removeAttribute("hidden");
   byId("recipe").hidden = true;
   byId("suggestion").textContent = "";
+  updateVideoLink();
   another.textContent = "Hazırlanıyor…";
   room.style.setProperty("--tint", house.tint);
   room.showModal();

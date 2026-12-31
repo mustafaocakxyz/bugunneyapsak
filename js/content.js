@@ -88,9 +88,12 @@ export const activities = [
   {
     id: "youtube", name: "YouTube İzle", x: 139, y: 502, tint: "#a6ceeb",
     ideas: [
-      { image: "sehir", text: "Birlikte gitmek istediğin bir şehrin yürüyüş videosunu aç. Çayını alıp 15 dakikalık bir geziye çık." },
-      { image: "atolye", text: "Bugün küçük bir atölyeye konuk ol. YouTube’da bir el sanatçısının eseri üzerinde uğraşmasını izle." },
-      { image: "belgesel", text: "Merak ettiğin herhangi bir şey hakkında (ülke, hayvan, insan…) kısa bir belgesel seç. Öğrendiğin en şaşırtıcı şeyi akşam bana da anlat!" },
+      { title: "Karavanla Çeşme’de Sakin Bir Gün", image: "sehir", videoId: "EvR9GAKjA18", text: "Trail of Us’la Çeşme sahiline uğra; karavan mutfağında taze fasulye pişen sakin bir güne eşlik et." },
+      { title: "Çömlek Yapımını Seyretmek Bile Ayrı Bir Keyif", image: "atolye", videoId: "sDgvzDSUBf8", text: "TRT Belgesel’le küçük bir atölyeye konuk ol. Halil ustanın toprağa elleriyle nasıl şekil verdiğini izle." },
+      { title: "Göbeklitepe", image: "belgesel", videoId: "QwYFR0dlEcU", text: "TRT 2’nin Antik Miras belgeseliyle Şanlıurfa’daki kazılara göz at. En şaşırdığın şeyi akşam bana da anlat!" },
+      { title: "Askıda Ekmek", image: "video-askida-ekmek", videoId: "FE_4avYwQQk", text: "DiyanetTV’nin Ramazan dizisi Şefkat Medeniyeti’nde, bir ekmeği paylaşarak yaşatılan yardımlaşma geleneğini keşfet." },
+      { title: "Barış Manço Sizlerle", image: "video-baris-manco", videoId: "jBX-UbiIEKc", text: "TRT Arşiv’de 1986’ya dön. Barış Manço’nun çocuklarla disketler ve bilgisayarlar üzerine yaptığı neşeli sohbete kulak ver." },
+      { title: "Küçük Prens – OKU", image: "video-kucuk-prens", videoId: "exsCC1_jHIw", text: "Çayını al; Barış Özcan’dan Küçük Prens ile tilkinin dostluğunu anlatan bir bölüm dinle." },
     ],
   },
 ];
